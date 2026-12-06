@@ -4,299 +4,1036 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>راصد — منظومة ذكاء اصطناعي لدعم التفتيش</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    :root{
-      --bg:#f6f1e9;--surface:#fffdf9;--cream:#ede3d2;--navy:#0f233c;--navy2:#1c3b63;
-      --brown:#6e4422;--line:#dfd1bc;--ink:#0f233c;--muted:#5c5247;
+    :root {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --surface-soft: #faf8f4;
+      --navy: #10233c;
+      --navy-2: #1c385e;
+      --gold: #b8872d;
+      --ink: #111827;
+      --muted: #5b6575;
+      --line: #e3ddd2;
+
+      --ban-bg: #fef2f2;
+      --ban-bd: #ef4444;
+      --ban-tx: #991b1b;
+
+      --res-bg: #fffbeb;
+      --res-bd: #f59e0b;
+      --res-tx: #92400e;
+
+      --all-bg: #ecfdf5;
+      --all-bd: #10b981;
+      --all-tx: #065f46;
+
+      --unk-bg: #f3f4f6;
+      --unk-bd: #6b7280;
+      --unk-tx: #374151;
     }
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{
-      font-family:'Cairo',sans-serif;color:var(--ink);min-height:100vh;line-height:1.65;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      color: var(--ink);
       background:
-        radial-gradient(circle at 85% 12%,rgba(110,68,34,.12),transparent 38%),
-        radial-gradient(circle at 12% 85%,rgba(15,35,60,.10),transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(184, 135, 45, 0.14), transparent 36%),
+        radial-gradient(circle at 12% 92%, rgba(16, 35, 60, 0.10), transparent 40%),
         var(--bg);
-      padding:20px 14px 44px;
+      min-height: 100vh;
+      padding: 16px 12px 48px;
     }
-    .app{max-width:900px;margin:0 auto}
-    .hero{
-      background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 58%,var(--brown) 100%);
-      color:#fff;border-radius:28px;padding:24px;margin-bottom:18px;
-      box-shadow:0 22px 45px -15px rgba(15,35,60,.32);
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
     }
-    .hero-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-    .id-wrap{display:flex;align-items:center;gap:15px}
-    .emblem{
-      width:62px;height:62px;border-radius:20px;
-      background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);
-      display:grid;place-items:center;flex-shrink:0;
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 16px 34px -18px rgba(16, 35, 60, 0.55);
+      border-bottom: 4px solid var(--gold);
+      margin-bottom: 14px;
     }
-    .brand-name{font-size:1.7rem;font-weight:900;line-height:1.1}
-    .brand-tag{font-size:.9rem;color:#f3e5d0;font-weight:600;margin-top:3px}
-    .cam-btn{
-      background:#fffdf9;color:var(--navy);border:0;border-radius:15px;
-      padding:11px 18px;font:800 .9rem 'Cairo',sans-serif;cursor:pointer;
-      box-shadow:0 8px 20px rgba(0,0,0,.18);transition:.2s;
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
-    .cam-btn:hover{transform:translateY(-2px);background:#f6efe4}
-    .hero-sub{
-      margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .hero-sub p{font-size:.92rem;color:#f7efe4}
-    .stage{
-      background:var(--surface);border:1.5px solid var(--line);border-radius:28px;
-      padding:24px;box-shadow:0 16px 38px -16px rgba(15,35,60,.12);
+
+    .badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
-    .search-shell{
-      background:var(--bg);border:1.5px solid var(--line);border-radius:20px;
-      padding:8px;display:flex;gap:8px;margin-bottom:16px;
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.9rem;
+      line-height: 1.6;
     }
-    .q-input{
-      flex:1;height:48px;border:0;background:transparent;padding:0 14px;
-      font:700 .98rem 'Cairo',sans-serif;color:var(--navy);outline:none;
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 8px 24px -16px rgba(17, 24, 39, 0.18);
+      margin-bottom: 14px;
     }
-    .q-btn{
-      height:48px;padding:0 26px;border:0;border-radius:14px;
-      background:var(--navy);color:#fff;font:800 .95rem 'Cairo',sans-serif;
-      cursor:pointer;transition:.2s;
+
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .q-btn:hover{background:var(--brown)}
-    .bar-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-    .filters{display:flex;gap:7px;flex-wrap:wrap}
-    .f-pill{
-      border:1.5px solid var(--line);background:#fff;color:var(--navy);
-      border-radius:999px;padding:6px 14px;font:700 .83rem 'Cairo',sans-serif;cursor:pointer;transition:.18s;
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
-    .f-pill.active{background:var(--brown);color:#fff;border-color:var(--brown)}
-    .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-    .pil{
-      border-radius:20px;padding:15px;border:1.5px solid var(--line);background:#fff;
-      display:flex;flex-direction:column;gap:5px;
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-soft);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
     }
-    .pil.p{border-bottom:4px solid #dc2626}.pil.p strong{color:#b91c1c}
-    .pil.r{border-bottom:4px solid #d97706}.pil.r strong{color:#b45309}
-    .pil.a{border-bottom:4px solid #16a34a}.pil.a strong{color:#15803d}
-    .pil strong{font-size:.96rem}
-    .pil span{font-size:.82rem;color:var(--muted);line-height:1.5}
-    .prev{
-      display:none;margin-top:16px;padding:12px 14px;border-radius:16px;
-      background:var(--cream);border:1.5px solid var(--line);align-items:center;
-      justify-content:space-between;gap:10px;flex-wrap:wrap;
+
+    input[type="text"]:focus {
+      border-color: var(--navy);
+      background: #fff;
     }
-    .prev.on{display:flex}
-    .prev img{width:54px;height:54px;object-fit:cover;border-radius:12px}
-    .credit{text-align:center;margin-top:22px;font-weight:800;font-size:.94rem;color:var(--brown)}
-    .overlay{position:fixed;inset:0;background:rgba(15,35,60,.58);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
-    .overlay.open{display:flex}
-    .sheet{width:100%;max-width:670px;max-height:86vh;overflow-y:auto;background:var(--surface);border-radius:26px;padding:22px;border:3px solid var(--line);box-shadow:0 28px 65px rgba(15,35,60,.35)}
-    .sheet.p{border-color:#dc2626}.sheet.r{border-color:#d97706}.sheet.a{border-color:#16a34a}
-    .s-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1.5px solid var(--line);margin-bottom:14px}
-    .s-badge{padding:6px 15px;border-radius:999px;font-weight:800;font-size:.92rem}
-    .s-badge.p{background:#dc2626;color:#fff}.s-badge.r{background:#f59e0b;color:#231304}.s-badge.a{background:#16a34a;color:#fff}
-    .s-close{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:800;cursor:pointer}
-    .s-title{font-size:1.18rem;font-weight:900;color:var(--navy);margin-bottom:12px}
-    .s-list{display:grid;gap:9px;margin-bottom:16px}
-    .s-item{background:var(--bg);border:1.5px solid var(--line);border-radius:15px;padding:11px 14px}
-    .s-item b{display:block;font-size:.85rem;color:var(--brown);margin-bottom:2px}
-    .s-item div{font-size:.93rem;color:var(--navy)}
-    .s-copy{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:10px 18px;font:800 .9rem 'Cairo',sans-serif;cursor:pointer;float:left}
-    .s-copy:hover{background:var(--brown)}
-    @media(max-width:720px){
-      .pillars{grid-template-columns:1fr}
-      .search-shell{flex-direction:column;background:transparent;border:0;padding:0;gap:10px}
-      .q-input{background:#fff;border:1.5px solid var(--line);border-radius:15px;height:50px}
-      .q-btn,.cam-btn{width:100%}
-      .hero,.stage{padding:18px 15px;border-radius:22px}
+
+    .clear-btn {
+      position: absolute;
+      left: 10px;
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-2);
+    }
+
+    .btn-photo {
+      background: #fff8eb;
+      color: var(--navy);
+      border: 1.5px solid #e6c585;
+    }
+
+    .btn-photo:hover {
+      background: #fef0d3;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .quick-samples {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .quick-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .chip:hover {
+      border-color: var(--navy);
+      background: #f1f5f9;
+    }
+
+    /* OCR Box */
+    .ocr-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+
+    .ocr-box.active {
+      display: block;
+    }
+
+    .ocr-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ocr-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .ocr-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ocr-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ocr-candidates {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Result Cards */
+    .result-card {
+      border-radius: 18px;
+      padding: 18px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+
+    .result-card.verdict-ممنوع {
+      background: var(--ban-bg);
+      border-color: var(--ban-bd);
+    }
+
+    .result-card.verdict-مقيد {
+      background: var(--res-bg);
+      border-color: var(--res-bd);
+    }
+
+    .result-card.verdict-مفسوح {
+      background: var(--all-bg);
+      border-color: var(--all-bd);
+    }
+
+    .result-card.verdict-غير\ محدد {
+      background: var(--unk-bg);
+      border-color: var(--unk-bd);
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .verdict-ممنوع .verdict-badge {
+      background: #fee2e2;
+      color: var(--ban-tx);
+      border: 1px solid #fca5a5;
+    }
+
+    .verdict-مقيد .verdict-badge {
+      background: #fef3c7;
+      color: var(--res-tx);
+      border: 1px solid #fcd34d;
+    }
+
+    .verdict-مفسوح .verdict-badge {
+      background: #d1fae5;
+      color: var(--all-tx);
+      border: 1px solid #6ee7b7;
+    }
+
+    .verdict-غير\ محدد .verdict-badge {
+      background: #e5e7eb;
+      color: var(--unk-tx);
+      border: 1px solid #d1d5db;
+    }
+
+    .item-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .item-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .reason-box {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .alt-list {
+      margin-top: 12px;
+    }
+
+    .alt-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .alt-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .alt-item:hover {
+      border-color: var(--navy);
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tag-ممنوع { background: #fee2e2; color: #991b1b; }
+    .tag-مقيد { background: #fef3c7; color: #92400e; }
+    .tag-مفسوح { background: #d1fae5; color: #065f46; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .guide-col {
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .guide-col h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .guide-col ul {
+      padding-right: 16px;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .action-row {
+        grid-template-columns: 1fr;
+      }
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-<div class="app">
-  <header class="hero">
-    <div class="hero-top">
-      <div class="id-wrap">
-        <div class="emblem" aria-label="شعار راصد">
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-            <circle cx="16.5" cy="16.5" r="10" stroke="#fff" stroke-width="2.2"/>
-            <circle cx="16.5" cy="16.5" r="4.5" stroke="#f0cfa0" stroke-width="1.8" stroke-dasharray="2 2"/>
-            <path d="M16.5 4.5V8M16.5 25V28.5M4.5 16.5H8M25 16.5H28.5" stroke="#f0cfa0" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M24 24L31 31" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
-          </svg>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">راصد</div>
+        <span class="badge">دعم الفحص الميداني للأدوية والمواد</span>
+      </div>
+      <p>
+        فحص فوري للأدوية والمنتجات والمركبات (ممنوع / مقيد / مفسوح) مع قراءة النص من الصور ونقله تلقائياً إلى الفحص.
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="search-box">
+        <div class="input-wrap">
+          <input
+            id="queryInput"
+            type="text"
+            placeholder="اكتب اسم الدواء أو المادة (عربي أو إنجليزي) مثل: Panadol، بنادول، Insulin، Tramadol..."
+            autocomplete="off"
+          />
+          <button id="clearBtn" class="clear-btn" type="button" title="مسح">×</button>
         </div>
-        <div>
-          <div class="brand-name">راصد</div>
-          <div class="brand-tag">منظومة ذكاء اصطناعي لدعم التفتيش</div>
+
+        <div class="action-row">
+          <button id="checkBtn" class="btn-primary" type="button">فحص فوري</button>
+          <button id="photoBtn" class="btn-photo" type="button">تصوير / اختيار من الاستوديو</button>
+          <input id="photoInput" type="file" accept="image/*" hidden />
         </div>
       </div>
-      <label class="cam-btn" for="pic">📷 فحص صورة من الاستديو</label>
-      <input type="file" id="pic" accept="image/*" hidden />
-    </div>
-    <div class="hero-sub">
-      <p>فحص الأسماء العلمية والتجارية والمواد والمنتجات وفق الأنظمة واللوائح وإجراءات SFDA مع معالجة الأخطاء الإملائية.</p>
-    </div>
-  </header>
 
-  <main class="stage">
-    <div class="search-shell">
-      <input id="q" class="q-input" placeholder="مثال: خمر، كحول، إيثانول، ويسكي، بيرة، كوكائيين، مروفين، بيرجبالين..." autocomplete="off" />
-      <button id="go" class="q-btn" type="button">فحص</button>
-    </div>
+      <div id="ocrBox" class="ocr-box">
+        <div class="ocr-head">
+          <img id="ocrThumb" class="ocr-thumb" alt="معاينة الصورة" />
+          <div>
+            <div id="ocrStatus" class="ocr-status">جاري قراءة النص من الصورة...</div>
+            <div id="ocrSub" class="ocr-sub">يتم تحسين التباين واستخراج الاسم تلقائياً</div>
+          </div>
+        </div>
+        <div id="ocrCandidates" class="ocr-candidates"></div>
+      </div>
 
-    <div class="bar-row">
       <div class="filters">
-        <button class="f-pill active" data-f="all" type="button">الكل</button>
-        <button class="f-pill" data-f="p" type="button">🔴 ممنوع</button>
-        <button class="f-pill" data-f="r" type="button">🟡 مقيد</button>
-        <button class="f-pill" data-f="a" type="button">🟢 مفسوح</button>
+        <button class="filter-pill active" data-filter="الكل" type="button">الكل</button>
+        <button class="filter-pill" data-filter="ممنوع" type="button">ممنوع</button>
+        <button class="filter-pill" data-filter="مقيد" type="button">مقيد</button>
+        <button class="filter-pill" data-filter="مفسوح" type="button">مفسوح</button>
       </div>
-    </div>
 
-    <div class="pillars">
-      <div class="pil p"><strong>🔴 ممنوع</strong><span>مواد أو مستحضرات مخدرة أو مؤثرات عقلية أو مسكرات محظورة أو غير مصرح بها دون ترخيص/وصفة نظامية.</span></div>
-      <div class="pil r"><strong>🟡 مقيد</strong><span>أصناف أو مستحضرات أو سلع خاضعة لضوابط الاستيراد والفسح والوصفات أو حدود الكميات.</span></div>
-      <div class="pil a"><strong>🟢 مفسوح</strong><span>مواد أو منتجات اعتيادية مسموحة ضمن الحدود الطبيعية.</span></div>
-    </div>
-
-    <div class="prev" id="prev">
-      <div style="display:flex;align-items:center;gap:10px">
-        <img id="thumb" alt="معاينة" />
-        <div><b id="fname">الصورة</b><div id="hint" style="font-size:.82rem;color:var(--muted)">اكتب الاسم أو اضغط فحص</div></div>
+      <div class="quick-samples">
+        <div class="quick-label">تجربة سريعة لأمثلة متنوعة:</div>
+        <div class="chips">
+          <button class="chip" data-sample="Panadol" type="button">Panadol (مفسوح)</button>
+          <button class="chip" data-sample="Vitamin C" type="button">Vitamin C (مفسوح)</button>
+          <button class="chip" data-sample="Augmentin" type="button">Augmentin (مقيد)</button>
+          <button class="chip" data-sample="Insulin" type="button">Insulin (مقيد)</button>
+          <button class="chip" data-sample="Tramadol" type="button">Tramadol (ممنوع)</button>
+          <button class="chip" data-sample="Xanax" type="button">Xanax (ممنوع)</button>
+        </div>
       </div>
-      <button id="scanBtn" class="q-btn" style="height:38px;padding:0 16px;font-size:.85rem" type="button">فحص الصورة</button>
-    </div>
-  </main>
+    </section>
 
-  <footer class="credit">فكرة وإعداد : تركي عسيري</footer>
-</div>
+    <section id="resultArea"></section>
 
-<div class="overlay" id="modal">
-  <div class="sheet p" id="sheet">
-    <div class="s-top">
-      <span id="badge" class="s-badge p">🔴 ممنوع</span>
-      <button id="close" class="s-close" type="button">✕</button>
-    </div>
-    <h2 id="mtitle" class="s-title">النتيجة</h2>
-    <div id="pts" class="s-list"></div>
-    <button id="copy" class="s-copy" type="button">نسخ التقرير</button>
+    <section class="card">
+      <div class="guide-grid">
+        <div class="guide-col">
+          <h3 style="color: var(--ban-tx);">ممنوع</h3>
+          <ul>
+            <li>مواد مخدرة أو مؤثرات عقلية أو مستحضرات محظورة أو غير مصرح بها دون ترخيص نظامي.</li>
+          </ul>
+        </div>
+        <div class="guide-col">
+          <h3 style="color: var(--res-tx);">مقيد</h3>
+          <ul>
+            <li>أدوية أو مستحضرات خاضعة لضوابط الاستيراد والفسح أو وصفة طبية معتمدة أو حدود كمية شخصية.</li>
+          </ul>
+        </div>
+        <div class="guide-col">
+          <h3 style="color: var(--all-tx);">مفسوح</h3>
+          <ul>
+            <li>أدوية شائعة ومكملات ومنتجات اعتيادية مسموحة للاستخدام الشخصي ضمن الضوابط النظامية.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      راصد — أداة مساندة للفحص الميداني، ويُعتمد في الحالات الحرجة على الأنظمة واللوائح والجهات المختصة.
+    </footer>
   </div>
-</div>
 
-<script>
-const DB=[
-  {s:'p',l:'🔴 ممنوع',t:['خمر','خمور','مسكر','مسكرات','سكر','مشروب كحولي','مشروبات كحولية','كحول','كحوليات','كحولي','كحولية','alcohol','alcoholic','liquor','spirits','whiskey','whisky','vodka','rum','gin','tequila','wine','beer','بيرة','بيره','نبيذ','عرق','ايثانول','إيثانول','ethanol','ميثانول','ميثانول','methanol'],n:'مسكرات / مواد كحولية — Alcohol / Intoxicants',g:'المسكرات والمشروبات والمواد الكحولية',tr:'مشروبات كحولية، مسكرات، كحول إيثيلي/ميثيلي',u:'مواد مسكرة أو كحولية؛ يُحظر جلب أو تداول المسكرات والمشروبات الكحولية، وتُفحص المنتجات المحتوية على كحول وفق ضوابطها.',law:'الأنظمة واللوائح المعمول بها وإجراءات الفحص والرقابة وSFDA'},
-  {s:'p',l:'🔴 ممنوع',t:['كوكايين','كوكائيين','كوكاين','cocaine'],n:'كوكايين — Cocaine',g:'مادة مخدرة محظورة',tr:'مادة مخدرة غير مشروعة',u:'مادة منشطة مخدرة محظورة خارج الضوابط الطبية المحدودة جداً.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'},
-  {s:'p',l:'🔴 ممنوع',t:['كودايين','كوديين','كوداييين','codeine','نيو كوديون','توسيكود'],n:'كودايين — Codeine',g:'مضادات السعال المورفينية',tr:'نيو كوديون، توسيكود',u:'تسكين السعال الشديد والألم.',law:'الجدول الأول — المواد المخدرة فئة (ب)'},
-  {s:'p',l:'🔴 ممنوع',t:['هيروين','هيرويين','هيروييين','heroin','ديامورفين','diamorphine'],n:'هيروين — Heroin',g:'مادة مخدرة محظورة',tr:'مادة مخدرة غير مشروعة',u:'مادة أفيونية مخدرة محظورة التداول والاستخدام.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'},
-  {s:'p',l:'🔴 ممنوع',t:['مورفين','مروفين','مورفن','morphine','مسكونتين','اورامورف','سيفريدول'],n:'مورفين — Morphine',g:'مسكنات أفيونية',tr:'مسكونتين، أورامورف، سيفريدول',u:'علاج الألم الشديد الحاد والمزمن وآلام الولادة.',law:'الجدول الأول — المواد المخدرة فئة (أ)'},
-  {s:'p',l:'🔴 ممنوع',t:['بريجابالين','بيرجبالين','برجابلين','بريغابالين','pregabalin','lyrica','ليريكا','بريجاديكس','نيرفاكس'],n:'بريجابالين — Pregabalin',g:'مؤثرات عقلية / مضادات اختلاج',tr:'ليريكا، بريجاديكس، نيرفاكس',u:'علاج اعتلال الأعصاب والألم العصبي.',law:'الجدول الثاني — المؤثرات العقلية فئة (هـ)'},
-  {s:'p',l:'🔴 ممنوع',t:['ليبراكس','ليبركس','ليبريوم','كلورديازيبوكسيد','chlordiazepoxide','librax'],n:'كلورديازيبوكسيد / ليبراكس — Chlordiazepoxide',g:'البنزوديازيبين',tr:'ليبريوم، ليبراكس',u:'علاج القلق والتوتر ونوبات الخوف والهلع وبعض الحالات الهضمية.',law:'الجدول الثاني — المؤثرات العقلية فئة (د)'},
-  {s:'p',l:'🔴 ممنوع',t:['فنتانيل','فينتانيل','fentanyl','دوروجيسيك'],n:'فنتانيل — Fentanyl',g:'مسكنات أفيونية',tr:'دوروجيسيك، إيفانتيل',u:'مسكن قوي للألم ومخدر في العمليات.',law:'الجدول الأول — المواد المخدرة فئة (أ)'},
-  {s:'p',l:'🔴 ممنوع',t:['ترامادول','ترامول','tramadol','تامول','ترامال'],n:'ترامادول — Tramadol',g:'مسكنات أفيونية',tr:'تامول، ترامال، ترامادول',u:'مسكن للألم المتوسط إلى الشديد.',law:'الجدول الأول — المواد المخدرة فئة (هـ)'},
-  {s:'p',l:'🔴 ممنوع',t:['زناكس','زاناكس','البرازولام','alprazolam','xanax'],n:'ألبرازولام — Alprazolam',g:'البنزوديازيبين',tr:'زناكس / زاناكس، البراكس',u:'علاج اضطراب القلق ونوبات الهلع.',law:'الجدول الثاني — المؤثرات العقلية فئة (د)'},
-  {s:'p',l:'🔴 ممنوع',t:['ريفوتريل','كلونازيبام','clonazepam','rivotril'],n:'كلونازيبام — Clonazepam',g:'البنزوديازيبين',tr:'ريفوتريل، كلوزيبام',u:'علاج الصرع واضطراب الهلع.',law:'الجدول الثاني — المؤثرات العقلية فئة (د)'},
-  {s:'p',l:'🔴 ممنوع',t:['كبتاجون','كبتا','captagon','فينيثيلين','fenethylline'],n:'كبتاجون — Captagon',g:'مؤثرات عقلية / منبهات محظورة',tr:'مادة مؤثرة عقلياً محظورة',u:'مادة منبهة محظورة التداول والحيازة والتهريب.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'},
-  {s:'p',l:'🔴 ممنوع',t:['حشيش','الحشيش','قنب','كانابيس','cannabis','marijuana'],n:'حشيش / قنب — Cannabis',g:'مادة مخدرة محظورة',tr:'مادة مخدرة محظورة',u:'مادة مخدرة محظورة التداول والحيازة.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'}
-];
+  <script>
+    const DATABASE = [
+      // مفسوح
+      {
+        status: "مفسوح",
+        nameAr: "بنادول / باراسيتامول",
+        nameEn: "Panadol / Paracetamol",
+        aliases: ["بنادول", "باراسيتامول", "panadol", "paracetamol", "acetaminophen", "فيفادول", "fevadol", "adols"],
+        category: "مسكن وخافض حرارة شائع",
+        note: "دواء مسكن وخافض حرارة شائع ومفسوح للاستخدام الشخصي المعتاد ضمن الكميات المنطقية للاستعمال الشخصي."
+      },
+      {
+        status: "مفسوح",
+        nameAr: "إيبوبروفين / بروفين",
+        nameEn: "Ibuprofen / Brufen",
+        aliases: ["ايبوبروفين", "إيبوبروفين", "بروفين", "ibuprofen", "brufen", "advil", "ادفيل"],
+        category: "مسكن ومضاد التهاب غير ستيرويدي",
+        note: "مسكن ومضاد التهاب شائع ومفسوح للاستخدام الشخصي ضمن الحدود الاعتيادية."
+      },
+      {
+        status: "مفسوح",
+        nameAr: "فيتامين سي",
+        nameEn: "Vitamin C / Ascorbic Acid",
+        aliases: ["فيتامين سي", "فيتامين ج", "vitamin c", "ascorbic acid", "vit c"],
+        category: "مكمل غذائي / فيتامين",
+        note: "مكمل غذائي وفيتامين شائع ومفسوح للاستخدام الشخصي ضمن الكميات الاعتيادية."
+      },
+      {
+        status: "مفسوح",
+        nameAr: "فيتامين د",
+        nameEn: "Vitamin D / Cholecalciferol",
+        aliases: ["فيتامين د", "فيتامين دال", "vitamin d", "vitamin d3", "cholecalciferol", "vit d"],
+        category: "مكمل غذائي / فيتامين",
+        note: "مكمل فيتامين د مفسوح للاستخدام الشخصي الاعتيادي."
+      },
+      {
+        status: "مفسوح",
+        nameAr: "أوميبرازول / مضاد حموضة",
+        nameEn: "Omeprazole",
+        aliases: ["اوميبرازول", "أوميبرازول", "omeprazole", "nexium", "نيكسيوم", "esomeprazole", "gaviscon", "جافيسكون"],
+        category: "علاج الحموضة والمعدة",
+        note: "مستحضر شائع لعلاج الحموضة والارتجاع ومفسوح للاستخدام الشخصي ضمن الكميات المعتادة."
+      },
+      {
+        status: "مفسوح",
+        nameAr: "لوراتادين / سيتيريزين (مضاد حساسية)",
+        nameEn: "Loratadine / Cetirizine",
+        aliases: ["لوراتادين", "سيتيريزين", "loratadine", "cetirizine", "claritin", "كلاريتين", "zyrtec", "زيرتك"],
+        category: "مضاد هستامين / حساسية",
+        note: "مضاد حساسية شائع ومفسوح للاستخدام الشخصي ضمن الحدود الاعتيادية."
+      },
+      {
+        status: "مفسوح",
+        nameAr: "محلول ملحي / قطرات مرطبة للعين أو الأنف",
+        nameEn: "Saline / Artificial Tears",
+        aliases: ["محلول ملحي", "قطرة مرطبة", "saline", "artificial tears", "systane", "سيستان"],
+        category: "مرطب موضعي",
+        note: "مستحضر مرطب شائع ومفسوح للاستخدام الشخصي."
+      },
 
-const ALCOHOL_WORDS=['كحول','كحولي','كحولية','كحوليات','خمر','خمور','مسكر','مسكرات','alcohol','alcoholic','liquor','spirits','whiskey','whisky','vodka','wine','beer','بيرة','بيره','نبيذ','عرق','ايثانول','ethanol','ميثانول','methanol'];
-const ALLOWED=['بنادول','panadol','باراسيتامول','paracetamol','فيتامين','vitamin','عطر','قهوة','تمر','عسل','ماء','عصير','حليب','خبز','رز','جوال','شاحن','ملابس','حذاء','كتاب'];
-const RESTRICTED=['وصفة','مقيد','مضاد','حيوي','antibiotic','ضغط','هرمون','كورتيزون','استيراد','فسح','معقم'];
+      // مقيد
+      {
+        status: "مقيد",
+        nameAr: "أوجمنتين / أموكسيسيلين (مضاد حيوي)",
+        nameEn: "Augmentin / Amoxicillin",
+        aliases: ["اوجمنتين", "أوجمنتين", "اموكسيسيلين", "أموكسيسيلين", "augmentin", "amoxicillin", "مضاد حيوي", "antibiotic"],
+        category: "مضاد حيوي",
+        note: "مقيد بضوابط صرف واستخدام المضادات الحيوية والكميات الملائمة للاستخدام الشخصي؛ يُفضّل التحقق من الوصفة الطبية أو الغرض العلاجي."
+      },
+      {
+        status: "مقيد",
+        nameAr: "أزيثروميسين / زيثروماكس",
+        nameEn: "Azithromycin / Zithromax",
+        aliases: ["ازيثروميسين", "أزيثروميسين", "زيثروماكس", "azithromycin", "zithromax"],
+        category: "مضاد حيوي",
+        note: "مضاد حيوي خاضع لضوابط الصرف والكمية المخصصة للاستخدام الشخصي."
+      },
+      {
+        status: "مقيد",
+        nameAr: "أنسولين",
+        nameEn: "Insulin",
+        aliases: ["انسولين", "أنسولين", "insulin", "lantus", "لانتوس", "novorapid", "نوفورابيد", "humalog"],
+        category: "علاج السكري (حقن / قلم)",
+        note: "مقيد بضوابط حمل الأدوية الشخصية وحفظها؛ يتطلب ما يثبت الحاجة العلاجية للراكب (تقرير/وصفة/بطاقة علاج) وبكمية تتناسب مع فترة السفر."
+      },
+      {
+        status: "مقيد",
+        nameAr: "ميتفورمين / جلوكوفاج",
+        nameEn: "Metformin / Glucophage",
+        aliases: ["ميتفورمين", "جلوكوفاج", "metformin", "glucophage"],
+        category: "علاج السكري",
+        note: "دواء علاجي خاضع لضوابط الاستخدام الشخصي والكميات النظامية."
+      },
+      {
+        status: "مقيد",
+        nameAr: "أدوية الضغط والقلب (أملوديبين / لوسارتان / أملور)",
+        nameEn: "Amlodipine / Losartan",
+        aliases: ["املوديبين", "أملوديبين", "لوسارتان", "losartan", "amlodipine", "ضغط", "القلب", "كونكور", "concor", "bisoprolol"],
+        category: "أدوية القلب والأوعية الدموية",
+        note: "مستحضرات علاجية منتظمة تخضع لضوابط الاستيراد الشخصي والكميات الملائمة للاستعمال الشخصي."
+      },
+      {
+        status: "مقيد",
+        nameAr: "ليفوثيروكسين / إلتروكسين (الغدة الدرقية)",
+        nameEn: "Levothyroxine / Eltroxin",
+        aliases: ["ليفوثيروكسين", "التروكسين", "إلتروكسين", "levothyroxine", "eltroxin", "الغدة الدرقية", "thyroid"],
+        category: "هرمون الغدة الدرقية",
+        note: "مستحضر علاجي خاضع لضوابط الاستخدام الشخصي والكمية المناسبة."
+      },
+      {
+        status: "مقيد",
+        nameAr: "كودايين / مسكنات مركبة مقيدة",
+        nameEn: "Codeine",
+        aliases: ["كودايين", "codeine", "solpadeine", "سولبادين"],
+        category: "مسكن مركب خاضع للرقابة",
+        note: "مقيد بشدة ويخضع لرقابة وضوابط طبية صارمة؛ وجوده دون مسوغ طبي واضح يستوجب إيقافه والتحقق منه حسب النظام."
+      },
 
-let filter='all', reportText='', lastFile='';
-const q=document.getElementById('q'), go=document.getElementById('go'), pic=document.getElementById('pic');
-const modal=document.getElementById('modal'), sheet=document.getElementById('sheet'), closeB=document.getElementById('close');
-const badge=document.getElementById('badge'), mtitle=document.getElementById('mtitle'), pts=document.getElementById('pts'), copyB=document.getElementById('copy');
+      // ممنوع
+      {
+        status: "ممنوع",
+        nameAr: "ترامادول",
+        nameEn: "Tramadol",
+        aliases: ["ترامادول", "tramadol", "tramal"],
+        category: "مسكن أفيوني / مؤثر عقلي خاضع للرقابة",
+        note: "مادة خاضعة للرقابة/محظورة دون ترخيص أو إذن نظامي معتمد؛ يُتعامل معها وفق إجراءات الضبط والمواد الممنوعة والمقيدة رقابياً."
+      },
+      {
+        status: "ممنوع",
+        nameAr: "زاناكس / ألبرازولام",
+        nameEn: "Xanax / Alprazolam",
+        aliases: ["زاناكس", "ألبرازولام", "البرازولام", "xanax", "alprazolam"],
+        category: "مؤثر عقلي / مهدئ",
+        note: "مؤثر عقلي خاضع للرقابة؛ يُمنع حيازته أو إدخاله دون ترخيص أو تصريح نظامي معتبر."
+      },
+      {
+        status: "ممنوع",
+        nameAr: "ليريكا / بريجابالين",
+        nameEn: "Lyrica / Pregabalin",
+        aliases: ["ليريكا", "بريجابالين", "lyrica", "pregabalin"],
+        category: "مؤثر عقلي / دواء خاضع للرقابة",
+        note: "خاضع للرقابة النظامية؛ يُمنع دون ترخيص أو موافقة نظامية معتمدة."
+      },
+      {
+        status: "ممنوع",
+        nameAr: "كبتاغون / أمفيتامين",
+        nameEn: "Amphetamine / Captagon",
+        aliases: ["كبتاغون", "امفيتامين", "أمفيتامين", "amphetamine", "captagon", "methamphetamine", "ميثامفيتامين", "شبو"],
+        category: "مادة مخدرة / منشط محظور",
+        note: "مادة مخدرة وممنوعة نظاماً؛ تُطبق بشأنها إجراءات الضبط الفورية."
+      },
+      {
+        status: "ممنوع",
+        nameAr: "حشيش / كانابينويد / CBD غير مرخص",
+        nameEn: "Cannabis / THC / CBD",
+        aliases: ["حشيش", "ماريجوانا", "cannabis", "thc", "cbd", "marijuana"],
+        category: "مادة مخدرة أو مستخلص محظور",
+        note: "ممنوع نظاماً؛ يُحظر إدخال أو حيازة المواد المخدرة ومستحضراتها غير المصرح بها."
+      },
+      {
+        status: "ممنوع",
+        nameAr: "ديازيبام / فاليوم",
+        nameEn: "Diazepam / Valium",
+        aliases: ["ديازيبام", "فاليوم", "diazepam", "valium", "clonazepam", "كلونازيبام", "ريفوتريل", "rivotril"],
+        category: "مؤثر عقلي / مهدئ ومنوم",
+        note: "مؤثر عقلي خاضع للرقابة؛ يُمنع حيازته أو إدخاله دون ترخيص نظامي معتمد."
+      }
+    ];
 
-function norm(s){
-  return (s||'').toLowerCase().replace(/[إأآا]/g,'ا').replace(/[ىي]+/g,'ي').replace(/ة/g,'ه').replace(/[^a-z0-9\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
-}
+    const queryInput = document.getElementById("queryInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const checkBtn = document.getElementById("checkBtn");
+    const photoBtn = document.getElementById("photoBtn");
+    const photoInput = document.getElementById("photoInput");
+    const resultArea = document.getElementById("resultArea");
+    const filterPills = document.querySelectorAll(".filter-pill");
+    const chips = document.querySelectorAll(".chip");
+    const ocrBox = document.getElementById("ocrBox");
+    const ocrThumb = document.getElementById("ocrThumb");
+    const ocrStatus = document.getElementById("ocrStatus");
+    const ocrSub = document.getElementById("ocrSub");
+    const ocrCandidates = document.getElementById("ocrCandidates");
 
-function isMatch(ni, t){
-  const ct = norm(t);
-  if(!ct) return false;
-  const ci = ni.replace(/\s+/g,''), cc = ct.replace(/\s+/g,'');
-  return ni === ct || ci === cc || (ct.length >= 3 && (ni.includes(ct) || ci.includes(cc)));
-}
+    let activeFilter = "الكل";
 
-function evalItem(raw){
-  const txt=(raw||'').trim()||(lastFile||'العينة المفحوصة');
-  const ni=norm(txt);
-  if(filter==='p')return{s:'p',l:'🔴 ممنوع',t:txt,w:`«${txt}» مصنّف ضمن الفئة الحمراء (ممنوع).`,u:'مادة أو مستحضر خاضع للمنع أو الحظر أو الرقابة المشددة.',r:'ممنوع — العلامة الحمراء (🔴 ممنوع) وفق النظام واللائحة وإجراءات SFDA.'};
-  if(filter==='a')return{s:'a',l:'🟢 مفسوح',t:txt,w:`«${txt}» مصنّف ضمن الفئة الخضراء (مفسوح).`,u:'استخدام اعتيادي مسموح ضمن الحدود الطبيعية.',r:'مفسوح — العلامة الخضراء (🟢 مفسوح) ضمن الحدود الطبيعية.'};
-  if(filter==='r')return{s:'r',l:'🟡 مقيد',t:txt,w:`«${txt}» مصنّف ضمن الفئة الصفراء (مقيد).`,u:'يخضع لاشتراطات أو وصفات أو حدود كميات.',r:'مقيد — العلامة الصفراء (🟡 مقيد) ويتطلب تحققاً نظامياً.'};
-
-  for(const item of DB){
-    if(item.t.some(x=>isMatch(ni,x))){
-      return{
-        s:item.s,l:item.l,
-        t:`${txt} — ${item.n}`,
-        w:`${item.n} | المجموعة: ${item.g} | الأسماء التجارية: ${item.tr}.`,
-        u:item.u,
-        r:`ممنوع — ${item.law}. يخضع للأنظمة واللوائح المعمول بها وإجراءات SFDA.`
-      };
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[أإآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[^\u0600-\u06FFa-z0-9\s/+-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
-  }
-  if(ALCOHOL_WORDS.some(x=>isMatch(ni,x))){
-    return{
-      s:'p',l:'🔴 ممنوع',
-      t:`${txt} — مادة / منتج مرتبط بالكحول أو المسكرات`,
-      w:`«${txt}» يرتبط بالكحول أو المواد الكحولية / المسكرة.`,
-      u:'المسكرات والمشروبات الكحولية محظورة، والمنتجات المحتوية على كحول تُفحص وتُعامل وفق طبيعتها والضوابط النظامية.',
-      r:'ممنوع — لأن المسكرات والمواد الكحولية المحظورة تخضع للمنع والرقابة وفق الأنظمة وإجراءات SFDA.'
-    };
-  }
-  if(ALLOWED.some(x=>isMatch(ni,x)))return{s:'a',l:'🟢 مفسوح',t:txt,w:`«${txt}» صنف أو منتج اعتيادي مسموح ضمن الحدود الطبيعية.`,u:'يُستخدم في الأغراض اليومية أو الاستهلاكية أو العلاجية المعتادة.',r:'مفسوح — لأن الصنف اعتيادي ومسموح ضمن الحدود الطبيعية ما لم تظهر ملاحظات رقابية.'};
-  if(RESTRICTED.some(x=>isMatch(ni,x)))return{s:'r',l:'🟡 مقيد',t:txt,w:`«${txt}» يخضع لاشتراطات أو ضوابط تنظيمية أو طبية أو جمركية.`,u:'يُستخدم وفق الضوابط أو الوصفة أو الترخيص.',r:'مقيد — يتطلب تحققاً من المستندات والكميات والاشتراطات.'};
-  return{s:'r',l:'🟡 مقيد',t:txt,w:`«${txt}» مادة أو منتج أو غرض يحتاج إلى التحقق من طبيعته وتركيبه وضوابطه النظامية.`,u:'يُستخدم حسب طبيعته ووفق الأنظمة المعمول بها.',r:'مقيد — لأن الأصناف التي تتطلب تحققاً من البيانات والكميات والضوابط النظامية تأخذ العلامة الصفراء (🟡 مقيد).'};
-}
 
-function show(raw){
-  const info=evalItem(raw);
-  const list=[
-    ['1. ما هو هذا الشيء؟',info.w],
-    ['2. ليش يُستخدم؟',info.u],
-    ['3. هل هو ممنوع أو لا؟',info.s==='p'?'نعم، ممنوع / خاضع للرقابة المشددة.':info.s==='r'?'خاضع للقيود والاشتراطات (مقيد).':'لا، مفسوح ضمن الحدود الطبيعية.'],
-    ['4. ليش أخذ هذا الحكم؟',info.r],
-    ['5. وش العلامة واللون؟',`${info.l} — اللون ${info.s==='p'?'الأحمر':info.s==='r'?'الأصفر':'الأخضر'}`],
-    ['6. إجراء الفحص والمطابقة','التحقق من الاسم والتركيز والكمية والصلاحية ومطابقة التراخيص والوصفات والحدود النظامية في النظام واللائحة وإجراءات SFDA.']
-  ];
-  sheet.className=`sheet ${info.s}`;
-  badge.className=`s-badge ${info.s}`;
-  badge.textContent=info.l;
-  mtitle.textContent=info.t;
-  pts.innerHTML=list.map(([a,b])=>`<div class="s-item"><b>${a}</b><div>${b}</div></div>`).join('');
-  reportText=[info.t,`العلامة: ${info.l}`,...list.map(([a,b])=>`${a}: ${b}`),'فكرة وإعداد : تركي عسيري'].join('\n');
-  copyB.textContent='نسخ التقرير';
-  modal.classList.add('open');
-}
+    function scoreItem(item, normQuery) {
+      if (!normQuery) return 0;
+      let best = 0;
 
-go.onclick=()=>show(q.value);
-q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();show(q.value);}};
-document.querySelectorAll('.f-pill').forEach(c=>c.onclick=()=>{document.querySelectorAll('.f-pill').forEach(x=>x.classList.remove('active'));c.classList.add('active');filter=c.dataset.f;});
-closeB.onclick=()=>modal.classList.remove('open');
-modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open');};
+      for (const alias of item.aliases) {
+        const a = normalizeText(alias);
+        if (!a) continue;
+        if (normQuery === a) {
+          best = Math.max(best, 100);
+        } else if (normQuery.includes(a) && a.length >= 3) {
+          best = Math.max(best, 85);
+        } else if (a.includes(normQuery) && normQuery.length >= 3) {
+          best = Math.max(best, 75);
+        }
+      }
 
-pic.onchange=async()=>{
-  const f=pic.files&&pic.files[0];if(!f)return;
-  lastFile=f.name||'صورة';
-  document.getElementById('prev').classList.add('on');
-  document.getElementById('thumb').src=URL.createObjectURL(f);
-  document.getElementById('fname').textContent=lastFile;
-  const base=lastFile.replace(/\.[^/.]+$/,'').replace(/[_-]+/g,' ').trim();
-  if(!/^(img|dsc|pxl|photo|image|screenshot|whatsapp|\d+)/i.test(base)&&base.length>=2){q.value=base;show(base);pic.value='';return;}
-  if(window.Tesseract){try{const {data}=await window.Tesseract.recognize(f,'eng+ara');const ex=(data.text||'').replace(/[^a-zA-Z0-9\u0621-\u064A\s]/g,' ').trim();if(ex.length>=2){q.value=ex.slice(0,60);show(q.value);pic.value='';return;}}catch(_){}}
-  document.getElementById('hint').textContent='اكتب الاسم في البحث واضغط فحص الصورة';
-  q.focus();pic.value='';
-};
-document.getElementById('scanBtn').onclick=()=>q.value.trim()?show(q.value):q.focus();
+      const words = normQuery.split(" ").filter((w) => w.length >= 3);
+      for (const w of words) {
+        for (const alias of item.aliases) {
+          const a = normalizeText(alias);
+          if (a === w) best = Math.max(best, 80);
+          else if (a.includes(w)) best = Math.max(best, 60);
+        }
+      }
 
-copyB.onclick=async()=>{
-  if(!reportText)return;
-  try{await navigator.clipboard.writeText(reportText);copyB.textContent='تم النسخ ✓';return;}catch(_){}
-  const ta=document.createElement('textarea');ta.value=reportText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();copyB.textContent='تم النسخ ✓';
-};
-</script>
+      return best;
+    }
+
+    function runSearch(rawQuery) {
+      const q = (rawQuery || "").trim();
+      clearBtn.classList.toggle("visible", q.length > 0);
+
+      const normQ = normalizeText(q);
+      if (!normQ) {
+        resultArea.innerHTML = "";
+        return;
+      }
+
+      const matches = DATABASE
+        .map((item) => ({ item, score: scoreItem(item, normQ) }))
+        .filter((entry) => entry.score >= 60)
+        .filter((entry) => activeFilter === "الكل" || entry.item.status === activeFilter)
+        .sort((a, b) => b.score - a.score);
+
+      if (matches.length === 0) {
+        resultArea.innerHTML = `
+          <div class="result-card verdict-غير محدد">
+            <div class="verdict-badge">غير مدرج في القائمة السريعة</div>
+            <div class="item-title">${escapeHtml(q)}</div>
+            <div class="item-meta">لم يتم العثور على تطابق مؤكد لـ "ممنوع" أو "مقيد" أو "مفسوح"</div>
+            <div class="reason-box">
+              لتفادي إعطاء تصنيف خاطئ، لم يُصنّف هذا الاسم كـ «ممنوع» أو «مقيد» أو «مفسوح» تلقائياً.
+              تحقق من كتابة الاسم الإنجليزي أو العلمي بوضوح، أو راجع النشرة/الوصفة الطبية والضوابط المعتمدة.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const top = matches[0].item;
+      const others = matches.slice(1, 4);
+
+      const othersHtml = others.length
+        ? `
+          <div class="alt-list">
+            <div class="alt-title">نتائج مشابهة أخرى:</div>
+            ${others
+              .map(
+                ({ item }) => `
+              <div class="alt-item" data-pick="${escapeHtml(item.nameEn.split("/")[0].trim())}">
+                <div>
+                  <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(item.nameAr)} — <span style="color:var(--muted);font-size:0.82rem;">${escapeHtml(item.nameEn)}</span></div>
+                  <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(item.category)}</div>
+                </div>
+                <span class="tag tag-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `
+        : "";
+
+      resultArea.innerHTML = `
+        <div class="result-card verdict-${escapeHtml(top.status)}">
+          <div class="verdict-badge">${escapeHtml(top.status)}</div>
+          <div class="item-title">${escapeHtml(top.nameAr)}</div>
+          <div class="item-meta">${escapeHtml(top.nameEn)} • ${escapeHtml(top.category)}</div>
+          <div class="reason-box">${escapeHtml(top.note)}</div>
+          ${othersHtml}
+        </div>
+      `;
+
+      resultArea.querySelectorAll(".alt-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const val = el.getAttribute("data-pick");
+          queryInput.value = val;
+          runSearch(val);
+        });
+      });
+    }
+
+    function preprocessImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1400;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.filter = "contrast(145%) brightness(105%) grayscale(100%)";
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({
+              previewUrl: reader.result,
+              enhancedUrl: canvas.toDataURL("image/jpeg", 0.9)
+            });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractDrugCandidates(ocrText) {
+      const cleanedLines = (ocrText || "")
+        .split(/\r?\n/)
+        .map((line) => line.replace(/[^A-Za-z0-9\u0600-\u06FF\s-]/g, " ").replace(/\s+/g, " ").trim())
+        .filter((line) => line.length >= 3);
+
+      const candidates = [];
+
+      // أولوية للأسماء الإنجليزية الواضحة لأن أسماء الأدوية عليها تكون أوضح غالباً
+      for (const line of cleanedLines) {
+        const engMatches = line.match(/[A-Za-z]{3,}(?:\s+[A-Za-z0-9]{2,})?/g) || [];
+        for (const m of engMatches) {
+          const token = m.trim();
+          if (!candidates.includes(token)) candidates.push(token);
+        }
+      }
+
+      // ثم العبارات العربية الواضحة
+      for (const line of cleanedLines) {
+        const arMatches = line.match(/[\u0600-\u06FF]{3,}(?:\s+[\u0600-\u06FF]{2,})?/g) || [];
+        for (const m of arMatches) {
+          const token = m.trim();
+          if (!candidates.includes(token)) candidates.push(token);
+        }
+      }
+
+      return candidates.slice(0, 6);
+    }
+
+    async function handleImageFile(file) {
+      if (!file) return;
+      ocrBox.classList.add("active");
+      ocrStatus.textContent = "جاري تجهيز الصورة وقراءة النص...";
+      ocrSub.textContent = file.name || "صورة محددة";
+      ocrCandidates.innerHTML = "";
+
+      try {
+        const { previewUrl, enhancedUrl } = await preprocessImageToDataUrl(file);
+        ocrThumb.src = previewUrl;
+
+        const { data } = await Tesseract.recognize(enhancedUrl, "eng+ara");
+        const candidates = extractDrugCandidates(data.text);
+
+        if (!candidates.length) {
+          ocrStatus.textContent = "لم يتضح نص واضح في الصورة";
+          ocrSub.textContent = "جرّب تصوير اسم الدواء بشكل أقرب أو اكتبه يدوياً في خانة البحث";
+          return;
+        }
+
+        const bestGuess = candidates[0];
+        ocrStatus.textContent = `تم استخراج: ${bestGuess}`;
+        ocrSub.textContent = "تم نقل الاسم إلى خانة البحث وتشغيل الفحص تلقائياً";
+
+        // نقل الاسم مباشرة إلى خانة البحث وتشغيل الفحص
+        queryInput.value = bestGuess;
+        runSearch(bestGuess);
+
+        // عرض بقية الكلمات المستخرجة لاختيار أي منها بضغطة واحدة
+        ocrCandidates.innerHTML = candidates
+          .map(
+            (c) => `<button type="button" class="chip ocr-pick" data-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+          )
+          .join("");
+
+        ocrCandidates.querySelectorAll(".ocr-pick").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-val");
+            queryInput.value = val;
+            ocrStatus.textContent = `تم الفحص على: ${val}`;
+            runSearch(val);
+          });
+        });
+      } catch (err) {
+        ocrStatus.textContent = "تعذر قراءة الصورة حالياً";
+        ocrSub.textContent = "تأكد من الاتصال أو أدخل اسم الدواء مباشرة في حقل البحث";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    checkBtn.addEventListener("click", () => runSearch(queryInput.value));
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runSearch(queryInput.value);
+    });
+    queryInput.addEventListener("input", () => {
+      clearBtn.classList.toggle("visible", queryInput.value.trim().length > 0);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      queryInput.value = "";
+      clearBtn.classList.remove("visible");
+      resultArea.innerHTML = "";
+      queryInput.focus();
+    });
+
+    filterPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        filterPills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeFilter = pill.getAttribute("data-filter");
+        if (queryInput.value.trim()) {
+          runSearch(queryInput.value);
+        }
+      });
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const sample = chip.getAttribute("data-sample");
+        queryInput.value = sample;
+        runSearch(sample);
+      });
+    });
+
+    photoBtn.addEventListener("click", () => photoInput.click());
+    photoInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleImageFile(e.target.files[0]);
+      }
+      e.target.value = "";
+    });
+  </script>
 </body>
 </html>
