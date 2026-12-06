@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "public",
+  "functions": { "api/check.js": { "maxDuration": 30 } },
+  "rewrites": [
+    { "source": "/.netlify/functions/check", "destination": "/api/check" }
+  ]
+}
