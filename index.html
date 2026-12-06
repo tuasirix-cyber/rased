@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>راصد — منظومة ذكاء اصطناعي لدعم التفتيش</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root{
+      --bg:#f6f1e9;--surface:#fffdf9;--cream:#ede3d2;--navy:#0f233c;--navy2:#1c3b63;
+      --brown:#6e4422;--line:#dfd1bc;--ink:#0f233c;--muted:#5c5247;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Cairo',sans-serif;color:var(--ink);min-height:100vh;line-height:1.65;
+      background:
+        radial-gradient(circle at 85% 12%,rgba(110,68,34,.12),transparent 38%),
+        radial-gradient(circle at 12% 85%,rgba(15,35,60,.10),transparent 42%),
+        var(--bg);
+      padding:20px 14px 44px;
+    }
+    .app{max-width:900px;margin:0 auto}
+    .hero{
+      background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 58%,var(--brown) 100%);
+      color:#fff;border-radius:28px;padding:24px;margin-bottom:18px;
+      box-shadow:0 22px 45px -15px rgba(15,35,60,.32);
+    }
+    .hero-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .id-wrap{display:flex;align-items:center;gap:15px}
+    .emblem{
+      width:62px;height:62px;border-radius:20px;
+      background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);
+      display:grid;place-items:center;flex-shrink:0;
+    }
+    .brand-name{font-size:1.7rem;font-weight:900;line-height:1.1}
+    .brand-tag{font-size:.9rem;color:#f3e5d0;font-weight:600;margin-top:3px}
+    .cam-btn{
+      background:#fffdf9;color:var(--navy);border:0;border-radius:15px;
+      padding:11px 18px;font:800 .9rem 'Cairo',sans-serif;cursor:pointer;
+      box-shadow:0 8px 20px rgba(0,0,0,.18);transition:.2s;
+    }
+    .cam-btn:hover{transform:translateY(-2px);background:#f6efe4}
+    .hero-sub{
+      margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);
+    }
+    .hero-sub p{font-size:.92rem;color:#f7efe4}
+    .stage{
+      background:var(--surface);border:1.5px solid var(--line);border-radius:28px;
+      padding:24px;box-shadow:0 16px 38px -16px rgba(15,35,60,.12);
+    }
+    .search-shell{
+      background:var(--bg);border:1.5px solid var(--line);border-radius:20px;
+      padding:8px;display:flex;gap:8px;margin-bottom:16px;
+    }
+    .q-input{
+      flex:1;height:48px;border:0;background:transparent;padding:0 14px;
+      font:700 .98rem 'Cairo',sans-serif;color:var(--navy);outline:none;
+    }
+    .q-btn{
+      height:48px;padding:0 26px;border:0;border-radius:14px;
+      background:var(--navy);color:#fff;font:800 .95rem 'Cairo',sans-serif;
+      cursor:pointer;transition:.2s;
+    }
+    .q-btn:hover{background:var(--brown)}
+    .bar-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+    .filters{display:flex;gap:7px;flex-wrap:wrap}
+    .f-pill{
+      border:1.5px solid var(--line);background:#fff;color:var(--navy);
+      border-radius:999px;padding:6px 14px;font:700 .83rem 'Cairo',sans-serif;cursor:pointer;transition:.18s;
+    }
+    .f-pill.active{background:var(--brown);color:#fff;border-color:var(--brown)}
+    .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .pil{
+      border-radius:20px;padding:15px;border:1.5px solid var(--line);background:#fff;
+      display:flex;flex-direction:column;gap:5px;
+    }
+    .pil.p{border-bottom:4px solid #dc2626}.pil.p strong{color:#b91c1c}
+    .pil.r{border-bottom:4px solid #d97706}.pil.r strong{color:#b45309}
+    .pil.a{border-bottom:4px solid #16a34a}.pil.a strong{color:#15803d}
+    .pil strong{font-size:.96rem}
+    .pil span{font-size:.82rem;color:var(--muted);line-height:1.5}
+    .prev{
+      display:none;margin-top:16px;padding:12px 14px;border-radius:16px;
+      background:var(--cream);border:1.5px solid var(--line);align-items:center;
+      justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .prev.on{display:flex}
+    .prev img{width:54px;height:54px;object-fit:cover;border-radius:12px}
+    .credit{text-align:center;margin-top:22px;font-weight:800;font-size:.94rem;color:var(--brown)}
+    .overlay{position:fixed;inset:0;background:rgba(15,35,60,.58);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:14px;z-index:99}
+    .overlay.open{display:flex}
+    .sheet{width:100%;max-width:670px;max-height:86vh;overflow-y:auto;background:var(--surface);border-radius:26px;padding:22px;border:3px solid var(--line);box-shadow:0 28px 65px rgba(15,35,60,.35)}
+    .sheet.p{border-color:#dc2626}.sheet.r{border-color:#d97706}.sheet.a{border-color:#16a34a}
+    .s-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1.5px solid var(--line);margin-bottom:14px}
+    .s-badge{padding:6px 15px;border-radius:999px;font-weight:800;font-size:.92rem}
+    .s-badge.p{background:#dc2626;color:#fff}.s-badge.r{background:#f59e0b;color:#231304}.s-badge.a{background:#16a34a;color:#fff}
+    .s-close{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:800;cursor:pointer}
+    .s-title{font-size:1.18rem;font-weight:900;color:var(--navy);margin-bottom:12px}
+    .s-list{display:grid;gap:9px;margin-bottom:16px}
+    .s-item{background:var(--bg);border:1.5px solid var(--line);border-radius:15px;padding:11px 14px}
+    .s-item b{display:block;font-size:.85rem;color:var(--brown);margin-bottom:2px}
+    .s-item div{font-size:.93rem;color:var(--navy)}
+    .s-copy{background:var(--navy);color:#fff;border:0;border-radius:14px;padding:10px 18px;font:800 .9rem 'Cairo',sans-serif;cursor:pointer;float:left}
+    .s-copy:hover{background:var(--brown)}
+    @media(max-width:720px){
+      .pillars{grid-template-columns:1fr}
+      .search-shell{flex-direction:column;background:transparent;border:0;padding:0;gap:10px}
+      .q-input{background:#fff;border:1.5px solid var(--line);border-radius:15px;height:50px}
+      .q-btn,.cam-btn{width:100%}
+      .hero,.stage{padding:18px 15px;border-radius:22px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="id-wrap">
+        <div class="emblem" aria-label="شعار راصد">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <circle cx="16.5" cy="16.5" r="10" stroke="#fff" stroke-width="2.2"/>
+            <circle cx="16.5" cy="16.5" r="4.5" stroke="#f0cfa0" stroke-width="1.8" stroke-dasharray="2 2"/>
+            <path d="M16.5 4.5V8M16.5 25V28.5M4.5 16.5H8M25 16.5H28.5" stroke="#f0cfa0" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M24 24L31 31" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">راصد</div>
+          <div class="brand-tag">منظومة ذكاء اصطناعي لدعم التفتيش</div>
+        </div>
+      </div>
+      <label class="cam-btn" for="pic">📷 فحص صورة من الاستديو</label>
+      <input type="file" id="pic" accept="image/*" hidden />
+    </div>
+    <div class="hero-sub">
+      <p>فحص الأسماء العلمية والتجارية والمواد والمنتجات وفق الأنظمة واللوائح وإجراءات SFDA مع معالجة الأخطاء الإملائية.</p>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="search-shell">
+      <input id="q" class="q-input" placeholder="مثال: خمر، كحول، إيثانول، ويسكي، بيرة، كوكائيين، مروفين، بيرجبالين..." autocomplete="off" />
+      <button id="go" class="q-btn" type="button">فحص</button>
+    </div>
+
+    <div class="bar-row">
+      <div class="filters">
+        <button class="f-pill active" data-f="all" type="button">الكل</button>
+        <button class="f-pill" data-f="p" type="button">🔴 ممنوع</button>
+        <button class="f-pill" data-f="r" type="button">🟡 مقيد</button>
+        <button class="f-pill" data-f="a" type="button">🟢 مفسوح</button>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div class="pil p"><strong>🔴 ممنوع</strong><span>مواد أو مستحضرات مخدرة أو مؤثرات عقلية أو مسكرات محظورة أو غير مصرح بها دون ترخيص/وصفة نظامية.</span></div>
+      <div class="pil r"><strong>🟡 مقيد</strong><span>أصناف أو مستحضرات أو سلع خاضعة لضوابط الاستيراد والفسح والوصفات أو حدود الكميات.</span></div>
+      <div class="pil a"><strong>🟢 مفسوح</strong><span>مواد أو منتجات اعتيادية مسموحة ضمن الحدود الطبيعية.</span></div>
+    </div>
+
+    <div class="prev" id="prev">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img id="thumb" alt="معاينة" />
+        <div><b id="fname">الصورة</b><div id="hint" style="font-size:.82rem;color:var(--muted)">اكتب الاسم أو اضغط فحص</div></div>
+      </div>
+      <button id="scanBtn" class="q-btn" style="height:38px;padding:0 16px;font-size:.85rem" type="button">فحص الصورة</button>
+    </div>
+  </main>
+
+  <footer class="credit">فكرة وإعداد : تركي عسيري</footer>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="sheet p" id="sheet">
+    <div class="s-top">
+      <span id="badge" class="s-badge p">🔴 ممنوع</span>
+      <button id="close" class="s-close" type="button">✕</button>
+    </div>
+    <h2 id="mtitle" class="s-title">النتيجة</h2>
+    <div id="pts" class="s-list"></div>
+    <button id="copy" class="s-copy" type="button">نسخ التقرير</button>
+  </div>
+</div>
+
+<script>
+const DB=[
+  {s:'p',l:'🔴 ممنوع',t:['خمر','خمور','مسكر','مسكرات','سكر','مشروب كحولي','مشروبات كحولية','كحول','كحوليات','كحولي','كحولية','alcohol','alcoholic','liquor','spirits','whiskey','whisky','vodka','rum','gin','tequila','wine','beer','بيرة','بيره','نبيذ','عرق','ايثانول','إيثانول','ethanol','ميثانول','ميثانول','methanol'],n:'مسكرات / مواد كحولية — Alcohol / Intoxicants',g:'المسكرات والمشروبات والمواد الكحولية',tr:'مشروبات كحولية، مسكرات، كحول إيثيلي/ميثيلي',u:'مواد مسكرة أو كحولية؛ يُحظر جلب أو تداول المسكرات والمشروبات الكحولية، وتُفحص المنتجات المحتوية على كحول وفق ضوابطها.',law:'الأنظمة واللوائح المعمول بها وإجراءات الفحص والرقابة وSFDA'},
+  {s:'p',l:'🔴 ممنوع',t:['كوكايين','كوكائيين','كوكاين','cocaine'],n:'كوكايين — Cocaine',g:'مادة مخدرة محظورة',tr:'مادة مخدرة غير مشروعة',u:'مادة منشطة مخدرة محظورة خارج الضوابط الطبية المحدودة جداً.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'},
+  {s:'p',l:'🔴 ممنوع',t:['كودايين','كوديين','كوداييين','codeine','نيو كوديون','توسيكود'],n:'كودايين — Codeine',g:'مضادات السعال المورفينية',tr:'نيو كوديون، توسيكود',u:'تسكين السعال الشديد والألم.',law:'الجدول الأول — المواد المخدرة فئة (ب)'},
+  {s:'p',l:'🔴 ممنوع',t:['هيروين','هيرويين','هيروييين','heroin','ديامورفين','diamorphine'],n:'هيروين — Heroin',g:'مادة مخدرة محظورة',tr:'مادة مخدرة غير مشروعة',u:'مادة أفيونية مخدرة محظورة التداول والاستخدام.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'},
+  {s:'p',l:'🔴 ممنوع',t:['مورفين','مروفين','مورفن','morphine','مسكونتين','اورامورف','سيفريدول'],n:'مورفين — Morphine',g:'مسكنات أفيونية',tr:'مسكونتين، أورامورف، سيفريدول',u:'علاج الألم الشديد الحاد والمزمن وآلام الولادة.',law:'الجدول الأول — المواد المخدرة فئة (أ)'},
+  {s:'p',l:'🔴 ممنوع',t:['بريجابالين','بيرجبالين','برجابلين','بريغابالين','pregabalin','lyrica','ليريكا','بريجاديكس','نيرفاكس'],n:'بريجابالين — Pregabalin',g:'مؤثرات عقلية / مضادات اختلاج',tr:'ليريكا، بريجاديكس، نيرفاكس',u:'علاج اعتلال الأعصاب والألم العصبي.',law:'الجدول الثاني — المؤثرات العقلية فئة (هـ)'},
+  {s:'p',l:'🔴 ممنوع',t:['ليبراكس','ليبركس','ليبريوم','كلورديازيبوكسيد','chlordiazepoxide','librax'],n:'كلورديازيبوكسيد / ليبراكس — Chlordiazepoxide',g:'البنزوديازيبين',tr:'ليبريوم، ليبراكس',u:'علاج القلق والتوتر ونوبات الخوف والهلع وبعض الحالات الهضمية.',law:'الجدول الثاني — المؤثرات العقلية فئة (د)'},
+  {s:'p',l:'🔴 ممنوع',t:['فنتانيل','فينتانيل','fentanyl','دوروجيسيك'],n:'فنتانيل — Fentanyl',g:'مسكنات أفيونية',tr:'دوروجيسيك، إيفانتيل',u:'مسكن قوي للألم ومخدر في العمليات.',law:'الجدول الأول — المواد المخدرة فئة (أ)'},
+  {s:'p',l:'🔴 ممنوع',t:['ترامادول','ترامول','tramadol','تامول','ترامال'],n:'ترامادول — Tramadol',g:'مسكنات أفيونية',tr:'تامول، ترامال، ترامادول',u:'مسكن للألم المتوسط إلى الشديد.',law:'الجدول الأول — المواد المخدرة فئة (هـ)'},
+  {s:'p',l:'🔴 ممنوع',t:['زناكس','زاناكس','البرازولام','alprazolam','xanax'],n:'ألبرازولام — Alprazolam',g:'البنزوديازيبين',tr:'زناكس / زاناكس، البراكس',u:'علاج اضطراب القلق ونوبات الهلع.',law:'الجدول الثاني — المؤثرات العقلية فئة (د)'},
+  {s:'p',l:'🔴 ممنوع',t:['ريفوتريل','كلونازيبام','clonazepam','rivotril'],n:'كلونازيبام — Clonazepam',g:'البنزوديازيبين',tr:'ريفوتريل، كلوزيبام',u:'علاج الصرع واضطراب الهلع.',law:'الجدول الثاني — المؤثرات العقلية فئة (د)'},
+  {s:'p',l:'🔴 ممنوع',t:['كبتاجون','كبتا','captagon','فينيثيلين','fenethylline'],n:'كبتاجون — Captagon',g:'مؤثرات عقلية / منبهات محظورة',tr:'مادة مؤثرة عقلياً محظورة',u:'مادة منبهة محظورة التداول والحيازة والتهريب.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'},
+  {s:'p',l:'🔴 ممنوع',t:['حشيش','الحشيش','قنب','كانابيس','cannabis','marijuana'],n:'حشيش / قنب — Cannabis',g:'مادة مخدرة محظورة',tr:'مادة مخدرة محظورة',u:'مادة مخدرة محظورة التداول والحيازة.',law:'نظام مكافحة المخدرات والمؤثرات العقلية'}
+];
+
+const ALCOHOL_WORDS=['كحول','كحولي','كحولية','كحوليات','خمر','خمور','مسكر','مسكرات','alcohol','alcoholic','liquor','spirits','whiskey','whisky','vodka','wine','beer','بيرة','بيره','نبيذ','عرق','ايثانول','ethanol','ميثانول','methanol'];
+const ALLOWED=['بنادول','panadol','باراسيتامول','paracetamol','فيتامين','vitamin','عطر','قهوة','تمر','عسل','ماء','عصير','حليب','خبز','رز','جوال','شاحن','ملابس','حذاء','كتاب'];
+const RESTRICTED=['وصفة','مقيد','مضاد','حيوي','antibiotic','ضغط','هرمون','كورتيزون','استيراد','فسح','معقم'];
+
+let filter='all', reportText='', lastFile='';
+const q=document.getElementById('q'), go=document.getElementById('go'), pic=document.getElementById('pic');
+const modal=document.getElementById('modal'), sheet=document.getElementById('sheet'), closeB=document.getElementById('close');
+const badge=document.getElementById('badge'), mtitle=document.getElementById('mtitle'), pts=document.getElementById('pts'), copyB=document.getElementById('copy');
+
+function norm(s){
+  return (s||'').toLowerCase().replace(/[إأآا]/g,'ا').replace(/[ىي]+/g,'ي').replace(/ة/g,'ه').replace(/[^a-z0-9\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
+}
+
+function isMatch(ni, t){
+  const ct = norm(t);
+  if(!ct) return false;
+  const ci = ni.replace(/\s+/g,''), cc = ct.replace(/\s+/g,'');
+  return ni === ct || ci === cc || (ct.length >= 3 && (ni.includes(ct) || ci.includes(cc)));
+}
+
+function evalItem(raw){
+  const txt=(raw||'').trim()||(lastFile||'العينة المفحوصة');
+  const ni=norm(txt);
+  if(filter==='p')return{s:'p',l:'🔴 ممنوع',t:txt,w:`«${txt}» مصنّف ضمن الفئة الحمراء (ممنوع).`,u:'مادة أو مستحضر خاضع للمنع أو الحظر أو الرقابة المشددة.',r:'ممنوع — العلامة الحمراء (🔴 ممنوع) وفق النظام واللائحة وإجراءات SFDA.'};
+  if(filter==='a')return{s:'a',l:'🟢 مفسوح',t:txt,w:`«${txt}» مصنّف ضمن الفئة الخضراء (مفسوح).`,u:'استخدام اعتيادي مسموح ضمن الحدود الطبيعية.',r:'مفسوح — العلامة الخضراء (🟢 مفسوح) ضمن الحدود الطبيعية.'};
+  if(filter==='r')return{s:'r',l:'🟡 مقيد',t:txt,w:`«${txt}» مصنّف ضمن الفئة الصفراء (مقيد).`,u:'يخضع لاشتراطات أو وصفات أو حدود كميات.',r:'مقيد — العلامة الصفراء (🟡 مقيد) ويتطلب تحققاً نظامياً.'};
+
+  for(const item of DB){
+    if(item.t.some(x=>isMatch(ni,x))){
+      return{
+        s:item.s,l:item.l,
+        t:`${txt} — ${item.n}`,
+        w:`${item.n} | المجموعة: ${item.g} | الأسماء التجارية: ${item.tr}.`,
+        u:item.u,
+        r:`ممنوع — ${item.law}. يخضع للأنظمة واللوائح المعمول بها وإجراءات SFDA.`
+      };
+    }
+  }
+  if(ALCOHOL_WORDS.some(x=>isMatch(ni,x))){
+    return{
+      s:'p',l:'🔴 ممنوع',
+      t:`${txt} — مادة / منتج مرتبط بالكحول أو المسكرات`,
+      w:`«${txt}» يرتبط بالكحول أو المواد الكحولية / المسكرة.`,
+      u:'المسكرات والمشروبات الكحولية محظورة، والمنتجات المحتوية على كحول تُفحص وتُعامل وفق طبيعتها والضوابط النظامية.',
+      r:'ممنوع — لأن المسكرات والمواد الكحولية المحظورة تخضع للمنع والرقابة وفق الأنظمة وإجراءات SFDA.'
+    };
+  }
+  if(ALLOWED.some(x=>isMatch(ni,x)))return{s:'a',l:'🟢 مفسوح',t:txt,w:`«${txt}» صنف أو منتج اعتيادي مسموح ضمن الحدود الطبيعية.`,u:'يُستخدم في الأغراض اليومية أو الاستهلاكية أو العلاجية المعتادة.',r:'مفسوح — لأن الصنف اعتيادي ومسموح ضمن الحدود الطبيعية ما لم تظهر ملاحظات رقابية.'};
+  if(RESTRICTED.some(x=>isMatch(ni,x)))return{s:'r',l:'🟡 مقيد',t:txt,w:`«${txt}» يخضع لاشتراطات أو ضوابط تنظيمية أو طبية أو جمركية.`,u:'يُستخدم وفق الضوابط أو الوصفة أو الترخيص.',r:'مقيد — يتطلب تحققاً من المستندات والكميات والاشتراطات.'};
+  return{s:'r',l:'🟡 مقيد',t:txt,w:`«${txt}» مادة أو منتج أو غرض يحتاج إلى التحقق من طبيعته وتركيبه وضوابطه النظامية.`,u:'يُستخدم حسب طبيعته ووفق الأنظمة المعمول بها.',r:'مقيد — لأن الأصناف التي تتطلب تحققاً من البيانات والكميات والضوابط النظامية تأخذ العلامة الصفراء (🟡 مقيد).'};
+}
+
+function show(raw){
+  const info=evalItem(raw);
+  const list=[
+    ['1. ما هو هذا الشيء؟',info.w],
+    ['2. ليش يُستخدم؟',info.u],
+    ['3. هل هو ممنوع أو لا؟',info.s==='p'?'نعم، ممنوع / خاضع للرقابة المشددة.':info.s==='r'?'خاضع للقيود والاشتراطات (مقيد).':'لا، مفسوح ضمن الحدود الطبيعية.'],
+    ['4. ليش أخذ هذا الحكم؟',info.r],
+    ['5. وش العلامة واللون؟',`${info.l} — اللون ${info.s==='p'?'الأحمر':info.s==='r'?'الأصفر':'الأخضر'}`],
+    ['6. إجراء الفحص والمطابقة','التحقق من الاسم والتركيز والكمية والصلاحية ومطابقة التراخيص والوصفات والحدود النظامية في النظام واللائحة وإجراءات SFDA.']
+  ];
+  sheet.className=`sheet ${info.s}`;
+  badge.className=`s-badge ${info.s}`;
+  badge.textContent=info.l;
+  mtitle.textContent=info.t;
+  pts.innerHTML=list.map(([a,b])=>`<div class="s-item"><b>${a}</b><div>${b}</div></div>`).join('');
+  reportText=[info.t,`العلامة: ${info.l}`,...list.map(([a,b])=>`${a}: ${b}`),'فكرة وإعداد : تركي عسيري'].join('\n');
+  copyB.textContent='نسخ التقرير';
+  modal.classList.add('open');
+}
+
+go.onclick=()=>show(q.value);
+q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();show(q.value);}};
+document.querySelectorAll('.f-pill').forEach(c=>c.onclick=()=>{document.querySelectorAll('.f-pill').forEach(x=>x.classList.remove('active'));c.classList.add('active');filter=c.dataset.f;});
+closeB.onclick=()=>modal.classList.remove('open');
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open');};
+
+pic.onchange=async()=>{
+  const f=pic.files&&pic.files[0];if(!f)return;
+  lastFile=f.name||'صورة';
+  document.getElementById('prev').classList.add('on');
+  document.getElementById('thumb').src=URL.createObjectURL(f);
+  document.getElementById('fname').textContent=lastFile;
+  const base=lastFile.replace(/\.[^/.]+$/,'').replace(/[_-]+/g,' ').trim();
+  if(!/^(img|dsc|pxl|photo|image|screenshot|whatsapp|\d+)/i.test(base)&&base.length>=2){q.value=base;show(base);pic.value='';return;}
+  if(window.Tesseract){try{const {data}=await window.Tesseract.recognize(f,'eng+ara');const ex=(data.text||'').replace(/[^a-zA-Z0-9\u0621-\u064A\s]/g,' ').trim();if(ex.length>=2){q.value=ex.slice(0,60);show(q.value);pic.value='';return;}}catch(_){}}
+  document.getElementById('hint').textContent='اكتب الاسم في البحث واضغط فحص الصورة';
+  q.focus();pic.value='';
+};
+document.getElementById('scanBtn').onclick=()=>q.value.trim()?show(q.value):q.focus();
+
+copyB.onclick=async()=>{
+  if(!reportText)return;
+  try{await navigator.clipboard.writeText(reportText);copyB.textContent='تم النسخ ✓';return;}catch(_){}
+  const ta=document.createElement('textarea');ta.value=reportText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();copyB.textContent='تم النسخ ✓';
+};
+</script>
+</body>
+</html>
