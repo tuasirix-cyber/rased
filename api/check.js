@@ -1,0 +1,100 @@
+// دالة Vercel: تتحقق من رمز الدخول ثم تستدعي Claude. المفتاح يبقى في إعدادات Vercel ولا يظهر في الصفحة.
+const crypto = require('crypto');
+var DB=[{"e":"ALFENTANIL","a":"ألفنتانيل","t":"رابيفين","x":"Rapifen","n":"N","s":"أ","u":"مسكن قوي للألم ومساعد في التخدير للعمليات"},{"e":"ALPHACETYLMETHADOL","a":"ألفا سيتيل ميثادول","t":"أورلام","x":"Orlaam","n":"N","s":"أ","u":"علاج إدمان الأفيونات"},{"e":"CODEINE","a":"كودايين","t":"كودين، نيو كوديون، سلفوليبتول، توسيكود","x":"","n":"N","s":"ب","u":"تهدئة السعال الجاف الشديد"},{"e":"DEXTROPROPOXYPHENE","a":"دكستروبروبوكسيفين","t":"بروبوكسيفين، ديستروبروكسيفين","x":"Darvon","n":"N","s":"ب","u":"مسكن للألم الخفيف وتخدير موضعي ومضاد للسعال"},{"e":"DIHYDROCODEINE","a":"ثنائي هيدروكودايين","t":"تريزكس، زيرلوكس، بانلور","x":"Panlor, DF118","n":"N","s":"ج","u":"مسكن للألم بعد العمليات ومضاد للسعال"},{"e":"DIPHENOXYLATE","a":"ثنائي فينوكسيلات","t":"لوموتيل، لونوكس","x":"Lomotil","n":"N","s":"أ","u":"يوقف الإسهال المفاجئ أو المتكرر"},{"e":"ETORPHINE","a":"إيتورفين","t":"","x":"","n":"N","s":"","u":"مخدر قوي يُستخدم للحيوانات الكبيرة وليس للبشر"},{"e":"FENTANYL","a":"فنتانيل","t":"دوروجيسك، ايفانتيل، فينتانيل","x":"Duragesic","n":"N","s":"أ","u":"مسكن قوي جداً للألم ومساعد في التخدير"},{"e":"HYDROCODONE","a":"هيدروكودون","t":"هايسنقلا، زوهيدرو، فانتريلا","x":"Hysingla, Vicodin","n":"N","s":"أ","u":"مسكن للألم المتوسط والشديد ومضاد للسعال"},{"e":"HYDROMORPHONE","a":"هيدرومورفون","t":"ديلوديد","x":"Dilaudid","n":"N","s":"أ","u":"مسكن للألم المتوسط إلى الشديد"},{"e":"LEVOMETHORPHAN","a":"ليفوميتورفان","t":"","x":"","n":"N","s":"أ","u":"سُحب من السوق ولا يوجد له استخدام طبي حالياً"},{"e":"LEVORPHANOL","a":"ليفورفانول","t":"ليفودرومورات","x":"Levo-Dromoran","n":"N","s":"أ","u":"مسكن للألم"},{"e":"METHADONE","a":"ميثادون","t":"دولوفين","x":"Dolophine","n":"N","s":"أ","u":"مسكن للألم وعلاج إدمان الهيروين والأفيونات"},{"e":"MORPHINE","a":"مورفين","t":"مسكونتين، أورامورف، سيفريدول","x":"MS Contin, Oramorph","n":"N","s":"أ","u":"مسكن للألم الشديد والمزمن، وألم الجلطة القلبية وآلام الولادة"},{"e":"OXYCODONE","a":"أوكسيكودون","t":"أوكسينورم، إندورم، أوكسيار، أوكسيكتا، أوكسيكونتن، روكسيكودون","x":"OxyContin, Percocet, Oxynorm","n":"N","s":"أ","u":"مسكن للألم المتوسط إلى الشديد"},{"e":"OXYMORPHONE","a":"أوكسيمورفون","t":"نومورفان","x":"Numorphan, Opana","n":"N","s":"أ","u":"مسكن للألم الشديد"},{"e":"PETHIDINE","a":"بيثيدين","t":"ديميرول","x":"Demerol, Dolantin","n":"N","s":"أ","u":"مسكن للألم المتوسط والشديد: ولادة وأسنان ومغص وعمليات"},{"e":"REMIFENTANIL","a":"ريميفنتانيل","t":"ألتيفا","x":"Ultiva","n":"N","s":"أ","u":"مسكن ومساعد تخدير أثناء العمليات"},{"e":"SUFENTANIL","a":"سوفنتانيل","t":"سوفينتا، سوفينتانيل","x":"Sufenta","n":"N","s":"أ","u":"مساعد تخدير ومخدر أولي في العمليات الكبرى"},{"e":"TRAMADOL","a":"ترامادول","t":"ترمادول، تامول، ترامال، سوبر امادول، مابرون","x":"Tramal, Contramal","n":"N","s":"هـ","u":"مسكن للألم المتوسط إلى الشديد"},{"e":"ALPRAZOLAM","a":"ألبرازولام","t":"زاناكس، البراكس، ريستولام، برازين، زولام","x":"Xanax, Alprax","n":"P","s":"د","u":"علاج القلق ونوبات الهلع والاكتئاب المصاحب للقلق"},{"e":"AMPHETAMINE","a":"أمفيتامين","t":"","x":"","n":"P","s":"","u":"منشط عصبي يعالج فرط الحركة والخدار، ويُساء استخدامه كثيراً"},{"e":"AMOBARBITAL","a":"أموباربيتال","t":"أميتال صوديوم","x":"Amytal","n":"P","s":"ج","u":"علاج الأرق"},{"e":"BARBITURIC ACID","a":"حمض الباربيتوريك","t":"","x":"","n":"P","s":"","u":"أصل كيميائي لأدوية المهدئات (الباربيتورات)"},{"e":"BENZHEXOL","a":"بنزهكسول","t":"أرتين","x":"Artane","n":"P","s":"","u":"علاج أعراض الشلل الرعاش"},{"e":"BIPERIDINE","a":"بايبيريدين","t":"أكينيتون","x":"Akineton","n":"P","s":"هـ","u":"علاج الشلل الرعاش"},{"e":"BROMAZEPAM","a":"برومازيبام","t":"ليكسوتانيل، كايتيل، ليكسوميل، نوفيبام، اكامون، كالميام","x":"Lexotanil","n":"P","s":"د","u":"علاج القلق قصير المدى"},{"e":"BUPRENORPHINE","a":"بوبرينورفين","t":"سبيوتكس","x":"Subutex, Suboxone","n":"P","s":"ج","u":"علاج أعراض انسحاب الأفيون"},{"e":"BUTORPHANOL","a":"بيوترفانول","t":"","x":"Stadol","n":"P","s":"هـ","u":"مسكن للألم وآلام الولادة ومساعد تخدير"},{"e":"CHLORAL HYDRATE","a":"كلورال هيدرات","t":"أكواكلورال","x":"","n":"P","s":"هـ","u":"علاج القلق والتوتر واضطرابات النوم"},{"e":"CHLORDIAZEPOXIDE","a":"كلورديازيبوكسيد","t":"ليبريوم","x":"Librium","n":"P","s":"د","u":"علاج نوبات الخوف والهلع والقرحة الهضمية واضطرابات النوم"},{"e":"CHLORMETHIAZOLE","a":"كلورميثيازول","t":"همينفرين، ديسترانيورين","x":"Heminevrin","n":"P","s":"هـ","u":"علاج ومنع أعراض انسحاب الكحول الحادة"},{"e":"CLOBAZAM","a":"كلوبازام","t":"أونفي","x":"Onfi","n":"P","s":"د","u":"علاج نوبات التشنج (متلازمة لينوكس غاستو)"},{"e":"CLONAZEPAM","a":"كلونازيبام","t":"ريفوتريل، كلوزيبام، اموتريل، كلونا","x":"Rivotril, Klonopin","n":"P","s":"د","u":"علاج الصرع ونوبات الهلع ومتلازمة الفم الحارق"},{"e":"CLORAZEPATE","a":"كلورازيبات","t":"ترانكسين، كلوريكسان، ترانوكسان","x":"Tranxene","n":"P","s":"د","u":"علاج القلق وأعراض انسحاب الكحول ومساعد في الصرع"},{"e":"DEXAMFETAMINE","a":"ديكسامفيتامين","t":"ديكسيدرين","x":"Dexedrine, Dexamphetamine","n":"P","s":"د","u":"منشط: علاج فرط الحركة وتشتت الانتباه والخدار"},{"e":"DIAZEPAM","a":"ديازيبام","t":"فاليوم، ستيدون، فالينيل، كالميام، نيوريل","x":"Valium","n":"P","s":"د","u":"علاج القلق وانسحاب الكحول وتشنج العضلات والصرع"},{"e":"EPHEDRINE","a":"إيفيدرين","t":"","x":"Ephedrine","n":"P","s":"هـ","u":"مزيل احتقان الأنف والجيوب"},{"e":"ETHANOL","a":"إيثانول","t":"","x":"","n":"P","s":"","u":"كحول طبي ومذيب (الكحول المسكر للشرب ممنوع)"},{"e":"FENOZOLE","a":"فينوزول","t":"","x":"","n":"P","s":"","u":"مادة مدرجة في جدول المؤثرات العقلية"},{"e":"FLURAZEPAM","a":"فلورازيبام","t":"دالمان","x":"Dalmane","n":"P","s":"د","u":"علاج الأرق والتوتر"},{"e":"KETAMINE","a":"كيتامين","t":"كيتالار","x":"Ketalar","n":"P","s":"هـ","u":"مخدر للعمليات وتخدير قبل البدء"},{"e":"LORAZEPAM","a":"لورازيبام","t":"لورانس، تيميستا، أتيفان","x":"Ativan","n":"P","s":"د","u":"علاج القلق قصير المدى"},{"e":"MEPROBAMATE","a":"ميبروبامات","t":"ميلتون، إكوانيل، كويفت","x":"Equanil","n":"P","s":"د","u":"علاج القلق قصير المدى"},{"e":"METHOHEXITAL","a":"ميثوهيكسيتال","t":"بريفايتل صوديوم","x":"Brevital","n":"P","s":"هـ","u":"مخدر وريدي للتخدير العميق"},{"e":"METHYLPHENIDATE","a":"ميثيل فينيديت","t":"ريتالين، كونسرتا","x":"Ritalin, Concerta","n":"P","s":"ب","u":"علاج فرط الحركة وتشتت الانتباه"},{"e":"MIDAZOLAM","a":"ميدازولام","t":"دورميكوم، ميداثيتك، أبنوديس","x":"Dormicum","n":"P","s":"د","u":"مهدئ قبل العمليات والفحوصات وللعناية المركزة"},{"e":"MODAFINIL","a":"مودافينيل","t":"بروفيجيل","x":"Provigil","n":"P","s":"هـ","u":"علاج النعاس المفرط (الخدار) وزيادة اليقظة"},{"e":"NALBUPHINE","a":"نالبوفين","t":"نوباين","x":"Nubain","n":"P","s":"هـ","u":"مسكن للألم وتنويم أثناء العمليات"},{"e":"NITRAZEPAM","a":"نيترازيبام","t":"نيترافيت، موجادون، إنسوما","x":"Mogadon","n":"P","s":"د","u":"علاج الأرق قصير المدة"},{"e":"NOREPHEDRINE","a":"نورإيفيدرين","t":"","x":"","n":"P","s":"","u":"مادة تدخل في مزيلات الاحتقان وكابتات الشهية"},{"e":"OXAZEPAM","a":"أوكسازيبام","t":"سيراكس، سيريباكس","x":"Serax","n":"P","s":"د","u":"علاج القلق وأعراض انسحاب الكحول"},{"e":"PEMOLINE","a":"بيمولين","t":"سيلرت","x":"Cylert","n":"P","s":"د","u":"علاج الإرهاق وفرط الحركة وتشتت الانتباه"},{"e":"PENTAZOCINE","a":"بنتازوسين","t":"تالوين، فورترال","x":"Talwin, Fortral","n":"P","s":"ج","u":"مسكن للألم المتوسط والشديد ومساعد تخدير"},{"e":"PENTOBARBITAL","a":"بنتوباربيتال","t":"نيمبوتال","x":"Nembutal","n":"P","s":"ج","u":"مهدئ ومنوم قصير المدة وللسيطرة على التشنجات الطارئة"},{"e":"PHENOBARBITAL","a":"فينوباربيتال","t":"سومينالتا، غاردينال، فينوكسال، كالمينال","x":"Luminal","n":"P","s":"د","u":"علاج الصرع والتشنجات المستمرة"},{"e":"PHENPROBAMATE","a":"فينبروباميت","t":"اكستاكول، جامافلكس، كويفلكس","x":"","n":"P","s":"هـ","u":"مزيل للقلق ومرخي للعضلات"},{"e":"PREGABALIN","a":"بريجابالين","t":"بريقابالين، ليريكا، بريجاديكس، ليرجابا، نيرفاكس، غابريكا","x":"Lyrica","n":"P","s":"هـ","u":"علاج ألم الأعصاب (السكر والحبل الشوكي) وألم الليف العضلي"},{"e":"PRIMIDONE","a":"بريميدون","t":"ميسولين","x":"Mysoline","n":"P","s":"هـ","u":"علاج التشنجات العصبية"},{"e":"TEMAZEPAM","a":"تيمازيبام","t":"ريستوريل","x":"Restoril","n":"P","s":"د","u":"علاج الأرق"},{"e":"THIOPENTAL","a":"ثيوبنتال","t":"","x":"Pentothal","n":"P","s":"هـ","u":"مخدر قبل العمليات ومضاد للتشنج وخفض ضغط الدماغ"},{"e":"TRANYLCYPROMINE","a":"ترانيلسيبرومين","t":"بارنات","x":"Parnate","n":"P","s":"هـ","u":"مضاد للاكتئاب"},{"e":"ZOLPIDEM","a":"زولبيديم","t":"أمبين، زولبيميست، إنترميزو","x":"Ambien, Stilnox","n":"P","s":"د","u":"علاج الأرق قصير المدى"},{"e":"GABAPENTIN","a":"جابابنتين","t":"جابنتين، نيورونتين، نيوروبلكس، جابانت، جابين، نوليكس، كونفنتين","x":"Neurontin","n":"P","s":"هـ","u":"علاج الصرع وألم الأعصاب (الهربس والسكر) والقلق"}];
+function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^a-z0-9ء-ي]+/g,' ').replace(/\s+/g,' ').trim()}
+var IDX=DB.map(function(d){var al=[d.e,d.a].concat((d.t||'').split(/[،,]/),(d.x||'').split(/[،,]/)).map(norm).filter(function(a){return a.length>=3});return{d:d,al:al}});
+function lookup(text){var q=norm(text),out=[];if(q.length<3)return out;var p=' '+q+' ';
+  IDX.forEach(function(it){if(it.al.some(function(a){return p.indexOf(' '+a+' ')>-1||(q.length>=5&&a.indexOf(q)===0)}))out.push(it.d)});return out}
+function schedText(h){return (h.n==='N'?'مخدر – الجدول الأول':'مؤثر عقلي – الجدول الثاني')+(h.s?' فئة ('+h.s+')':'')}
+function fix(r,hits){r=(r&&typeof r==='object')?r:{};
+  if(['banned','restricted','allowed','unknown'].indexOf(r.status)<0)r.status='unknown';
+  if(hits.length){
+    if(r.status==='allowed'||r.status==='unknown')r.status='restricted';
+    r.src='table';
+    r.sched=hits.map(function(h){return (hits.length>1?h.a+': ':'')+schedText(h)}).join('\n');
+    if(!r.uses)r.uses=hits[0].u;
+    if(!r.name)r.name=hits.map(function(h){return h.a+' ('+h.e+')'}).join(' / ');
+  }
+  return r}
+
+function rules(hits){
+  var t='أنت خبير فحص لمفتشي المنافذ في السعودية. يُعطى لك اسم منتج أو وصفه (دواء، مخدر، مسكر، مكمل، مادة، أداة...). عرّف ما هو ثم صنّفه.\n'+
+  'التصنيف (status):\n'+
+  'banned = ممنوع دخوله أو تداوله: كل المخدرات غير الدوائية (حشيش، ماريجوانا، هيروين، كوكايين، كبتاجون، شبو/ميثامفيتامين، إكستاسي، LSD، أفيون، قات، فطر مخدر، بي سي بي، GHB، قنب صناعي مثل سبايس وK2، وأي مخدر شوارع)، المسكرات (خمر، بيرة، نبيذ، ويسكي، فودكا، وكل مشروب مسكر)، لحم الخنزير ومشتقاته (بيكون، هام، سجق، شحم أو جيلاتين خنزير)، الألعاب والأدوات الجنسية، المنشطات الجنسية والمكملات المغشوشة أو غير المسجلة، وأي بضاعة معروف منع دخولها السعودية (مثل المواد الإباحية والأسلحة).\n'+
+  'restricted = مقيد: كل ما ورد في الجدول الرسمي أدناه (أدوية مخدرة ومؤثرات عقلية لا تصرف إلا بوصفة مقيدة ويلزم لدخولها وصفة أو تصريح)، والمضادات الحيوية، وأدوية ضعف الانتصاب المسجلة (بوصفة)، وأي دواء له قيد فعلي معروف أو ضوابط كمية.\n'+
+  'allowed = مسموح (عادي): باقي الأدوية والمكملات والفيتامينات وأدوية البرد والمفاصل والسكر والمعدة وأي منتج عادي. إن كان يُباع بوصفة فقط فاذكر ذلك في الملاحظة دون أن تجعله مقيداً.\n'+
+  'unknown = لم تتعرف عليه أو لم تتأكد.\n'+
+  'مهم: صحح الأخطاء الإملائية، وافهم الاسم التجاري والعلمي بالعربي والإنجليزي. لا تخمن؛ إن شككت فأعد unknown. الكحول المسكر ممنوع حتى لو ورد الإيثانول في الجدول (الإيثانول الطبي فقط مقيد).\n'+
+  'الكتابة بعربية بسيطة جداً: كل حقل جملة قصيرة واحدة (التفاصيل جملتان كحد أقصى)، بلا كلام زائد.\n'+
+  'أعد JSON فقط بلا أي نص آخر: {"status":"banned|restricted|allowed|unknown","name":"اسم المنتج + المادة الفعالة","uses":"يستخدم لـ...","reason":"تفاصيل مبسطة: ليش هذا التصنيف","inspector":"ماذا يفعل المفتش"}\n';
+  if(hits.length)t+='\nمطابقة من الجدول الرسمي لهذا المنتج (اعتمد عليها):\n'+hits.map(function(h){return h.e+' | '+h.a+' | '+schedText(h)+' | '+h.u}).join('\n')+'\n';
+  t+='\nالجدول الرسمي كاملاً (الاسم الإنجليزي|العربي|الأسماء التجارية|النوع):\n'+DB.map(function(d){return d.e+'|'+d.a+'|'+d.t+(d.x?'، '+d.x:'')+'|'+(d.n==='N'?'مخدر':'مؤثر عقلي')}).join('\n');
+  return t;
+}
+
+function same(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); }
+function who(code) {
+  const list = (process.env.ACCESS_CODES || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  for (const it of list) {
+    const i = it.indexOf(':'), c = i < 0 ? it : it.slice(0, i), n = i < 0 ? 'user' : it.slice(i + 1);
+    if (code && same(c, code)) return n;
+  }
+  return null;
+}
+async function ask(content) {
+  const ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 25000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 500, messages: [{ role: 'user', content: content }] })
+    });
+    if (!r.ok) throw new Error('api ' + r.status);
+    const j = await r.json();
+    return (j.content || []).map(function (b) { return b.text || ''; }).join('');
+  } finally { clearTimeout(tm); }
+}
+function parse(t) { const m = String(t).match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; }
+function out(code, obj) { return { statusCode: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, body: JSON.stringify(obj) }; }
+
+const core = async function (ev) {
+  if (ev.httpMethod !== 'POST') return out(405, { error: 'method' });
+  let b;
+  try { b = JSON.parse(ev.isBase64Encoded ? Buffer.from(ev.body || '', 'base64').toString('utf8') : (ev.body || '{}')); } catch (e) { return out(400, { error: 'bad' }); }
+  const user = who(String(b.code || ''));
+  if (!user) return out(401, { error: 'code' });
+  if (b.action === 'ping') return out(200, { ok: true, name: user });
+
+  let hits = [], content, withRead = false;
+  if (b.action === 'check') {
+    const text = String(b.text || '').trim().slice(0, 300);
+    if (!text) return out(400, { error: 'empty' });
+    hits = lookup(text);
+    content = rules(hits) + '\n\nالمنتج المطلوب فحصه: ' + text;
+  } else if (b.action === 'image') {
+    const img = String(b.image || '');
+    if (!img || img.length > 5000000) return out(400, { error: 'image' });
+    withRead = true;
+    content = [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } },
+      { type: 'text', text: rules([]).replace('"inspector":"ماذا يفعل المفتش"}', '"inspector":"ماذا يفعل المفتش","read":"ما قرأته حرفياً من الصورة (اسم العبوة أو وصف قصير جداً)"}') + '\n\nالمنتج في الصورة المرفقة: اقرأ ما عليه أو صفه ثم صنّفه.' }
+    ];
+  } else return out(400, { error: 'action' });
+
+  console.log(JSON.stringify({ user: user, action: b.action, at: new Date().toISOString() }));
+  try {
+    const r = parse(await ask(content)) || {};
+    if (withRead) hits = lookup((r.read || '') + ' ' + (r.name || ''));
+    return out(200, { result: fix(r, hits) });
+  } catch (e) {
+    if (hits.length) return out(200, { result: fix({}, hits) });
+    return out(502, { error: 'ai' });
+  }
+};
+
+module.exports = async function (req, res) {
+  let body = req.body;
+  if (body && typeof body === 'object') body = JSON.stringify(body);
+  const r = await core({ httpMethod: req.method, body: body || '', isBase64Encoded: false });
+  res.status(r.statusCode).setHeader('content-type', r.headers['content-type']).setHeader('cache-control', 'no-store').send(r.body);
+};
