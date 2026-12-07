@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>راصد</title>
+<meta name="theme-color" content="#0e1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="راصد">
+<link rel="apple-touch-icon" href="/api/icon?s=180">
+<link rel="manifest" href="/api/icon?m=1">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%B1%D8%A7%D8%B5%D8%AF%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22r1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232b4a7d%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e1a33%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22r2%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f6ead3%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b98355%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22url%28%23r1%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2229.2%22%20fill%3D%22none%22%20stroke%3D%22%23f6ead3%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219%22%20fill%3D%22none%22%20stroke%3D%22url%28%23r2%29%22%20stroke-width%3D%223.2%22%20stroke-dasharray%3D%2290%2030%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate%28-40%2032%2032%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23f6ead3%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M32%2032%2047%2017%22%20stroke%3D%22url%28%23r2%29%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224.5%22%20fill%3D%22%23f6ead3%22/%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -89,7 +97,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);o
 <div class="def restricted" data-s="restricted"><p class="dt">مقيد</p><p>أصناف أو مستحضرات أو سلع خاضعة لضوابط الاستيراد والفسح والوصفات أو حدود الكميات.</p></div>
 <div class="def allowed" data-s="allowed"><p class="dt">مسموح</p><p>مواد ومنتجات مسموح بتداولها نظامياً، مثل أدوية البرد والمفاصل والسكر والمكملات.</p></div>
 </section>
-<p class="note">النتيجة بالذكاء الاصطناعي. تحقق من مرجع هيئة الغذاء والدواء قبل أي إجراء. <button id="out" class="lnk">خروج</button></p>
+<p class="note">النتيجة بالذكاء الاصطناعي. تحقق من مرجع هيئة الغذاء والدواء قبل أي إجراء. <button id="about" class="lnk">عن راصد</button> · <button id="out" class="lnk">خروج</button></p>
 </div>
 <footer class="cr">فكرة وتنفيذ وبرمجة: <b>تركي محمد عسيري</b></footer>
 <div id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -124,6 +132,14 @@ function show(r,isErr){
     try{navigator.clipboard.writeText(x).then(function(){b.textContent='تم النسخ'},function(){b.textContent='تعذر النسخ'})}catch(e){b.textContent='تعذر النسخ'}};
   c.appendChild(b);popup(c);
 }
+function aboutSheet(){var c=el('div','card unknown');
+  c.appendChild(el('p','st','عن راصد'));
+  sec(c,'ما هو؟','أداة ذكاء اصطناعي تساعد المفتش على التعرف السريع على الدواء أو المادة أو المنتج ومعرفة حالته: ممنوع أو مقيد أو مسموح.');
+  sec(c,'مصادره','جدول هيئة الغذاء والدواء وجدول المؤثرات العقلية والمخدرات النظامي، مع معرفة الذكاء الاصطناعي بباقي الأدوية والمواد.');
+  sec(c,'كيف تقرأ النتيجة؟','علامة ✔ تعني مطابقة لجدول رسمي. وبدونها تقدير من الذكاء الاصطناعي ويلزم التأكد من المرجع الرسمي.');
+  sec(c,'الحبوب بدون عبوة','تقدير بصري فقط، ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي.');
+  sec(c,'الخصوصية','الدخول برمز خاص بكل مفتش. لا يحفظ الموقع الصور ولا نصوص البحث، وتُرسل للتحليل فقط.');
+  c.appendChild(el('p','src','فكرة وتنفيذ وبرمجة: تركي محمد عسيري'));popup(c)}
 function busy(b,msg){go.disabled=pick.disabled=b;res.textContent='';if(msg)res.appendChild(el('div','card unknown',msg))}
 function handle(j){
   if(j.http===401){lock('انتهت صلاحية الرمز، أدخله من جديد');return}
@@ -152,6 +168,7 @@ ov.onclick=function(e){if(e.target===ov)ov.hidden=true};
 document.onkeydown=function(e){if(e.key==='Escape')ov.hidden=true};
 lgo.onclick=login;codeEl.onkeydown=function(e){if(e.key==='Enter')login()};
 document.getElementById('out').onclick=function(){lock('')};
+document.getElementById('about').onclick=aboutSheet;
 lg.hidden=!!CODE;
 if(CODE)api({action:'ping'}).then(function(j){if(j.http===401)lock('انتهت صلاحية الرمز، أدخله من جديد')});
 </script>
