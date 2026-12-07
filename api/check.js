@@ -47,14 +47,14 @@ async function ask(content) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: ctl.signal,
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 500, messages: [{ role: 'user', content: content }] })
+      body: JSON.stringify({ model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 1500, messages: [{ role: 'user', content: content }] })
     });
     if (!r.ok) throw new Error('api ' + r.status);
     const j = await r.json();
     return (j.content || []).map(function (b) { return b.text || ''; }).join('');
   } finally { clearTimeout(tm); }
 }
-function parse(t) { const m = String(t).match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; }
+function parse(t) { try { const m = String(t).match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch (e) { return null; } }
 function out(code, obj) { return { statusCode: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, body: JSON.stringify(obj) }; }
 
 const PILL = '\n\nإذا كانت الصورة لحبوب أو أقراص أو كبسولات بدون عبوة: (1) اقرأ أي نقش أو رمز أو شعار أو رقم على الحبة (imprint) وانظر اللون والشكل والخط الفاصل. (2) حدد أرجح نوع بناءً على النقش المعروف، وإن لم يوجد نقش واضح فلا تخمن. (3) ضع في look وصف الحبة بجملة قصيرة، وفي conf درجة ثقتك: high فقط إذا النقش واضح ومعروف، وإلا medium أو low. (4) الأقراص المنقوشة المعروفة بكبتاجون أو الأمفيتامين أو الإكستاسي أو أي حبة شارع بلا ترخيص تُصنَّف banned. إن طابقت دواء من الجدول الرسمي فهي restricted. إن كانت دواء عادياً معروفاً النقش فهي allowed. (5) إن كانت الثقة low أو لا يوجد نقش يمكن قراءته فأعد status=unknown. (6) في inspector اكتب دائماً أن الحبة بدون عبوة تقدير بصري فقط ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي، ثم أضف إجراءً قصيراً (احجزها وأرسلها للمختبر).';
@@ -84,7 +84,7 @@ const core = async function (ev) {
 
   console.log(JSON.stringify({ user: user, action: b.action, at: new Date().toISOString() }));
   try {
-    const r = parse(await ask(content)) || {};
+    const r = parse(await ask(content)) || { status: 'unknown', reason: 'ما قدرت أقرأ الصورة بوضوح. صوّرها أقرب وبإضاءة أفضل وحاول مرة ثانية.' };
     if (withRead) hits = lookup((r.read || '') + ' ' + (r.name || ''));
     return out(200, { result: fix(r, hits) });
   } catch (e) {
