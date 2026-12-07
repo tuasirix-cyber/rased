@@ -57,6 +57,7 @@ async function ask(content) {
 function parse(t) { const m = String(t).match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; }
 function out(code, obj) { return { statusCode: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, body: JSON.stringify(obj) }; }
 
+const PILL = '\n\nإذا كانت الصورة لحبوب أو أقراص أو كبسولات بدون عبوة: (1) اقرأ أي نقش أو رمز أو شعار أو رقم على الحبة (imprint) وانظر اللون والشكل والخط الفاصل. (2) حدد أرجح نوع بناءً على النقش المعروف، وإن لم يوجد نقش واضح فلا تخمن. (3) ضع في look وصف الحبة بجملة قصيرة، وفي conf درجة ثقتك: high فقط إذا النقش واضح ومعروف، وإلا medium أو low. (4) الأقراص المنقوشة المعروفة بكبتاجون أو الأمفيتامين أو الإكستاسي أو أي حبة شارع بلا ترخيص تُصنَّف banned. إن طابقت دواء من الجدول الرسمي فهي restricted. إن كانت دواء عادياً معروفاً النقش فهي allowed. (5) إن كانت الثقة low أو لا يوجد نقش يمكن قراءته فأعد status=unknown. (6) في inspector اكتب دائماً أن الحبة بدون عبوة تقدير بصري فقط ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي، ثم أضف إجراءً قصيراً (احجزها وأرسلها للمختبر).';
 const core = async function (ev) {
   if (ev.httpMethod !== 'POST') return out(405, { error: 'method' });
   let b;
@@ -77,7 +78,7 @@ const core = async function (ev) {
     withRead = true;
     content = [
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } },
-      { type: 'text', text: rules([]).replace('"inspector":"ماذا يفعل المفتش"}', '"inspector":"ماذا يفعل المفتش","read":"ما قرأته حرفياً من الصورة (اسم العبوة أو وصف قصير جداً)"}') + '\n\nالمنتج في الصورة المرفقة: اقرأ ما عليه أو صفه ثم صنّفه.' }
+      { type: 'text', text: rules([]).replace('"inspector":"ماذا يفعل المفتش"}', '"inspector":"ماذا يفعل المفتش","read":"ما قرأته حرفياً من الصورة (اسم العبوة أو الرمز المنقوش على الحبة أو وصف قصير جداً)","pill":"true إذا كانت الصورة حبوباً أو أقراصاً أو كبسولات بدون عبوة، وإلا false","look":"وصف الحبة: اللون والشكل والحجم والخط والنقش","conf":"high|medium|low"}') + PILL + '\n\nالمنتج في الصورة المرفقة: اقرأ ما عليه أو صفه ثم صنّفه.' }
     ];
   } else return out(400, { error: 'action' });
 
