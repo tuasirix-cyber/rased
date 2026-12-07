@@ -76,7 +76,7 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);o
 <header class="hero">
 <div class="top"><div class="logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="r2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#r1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#r2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#r2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div>
 <div><h1>راصد</h1><p class="sub">منظومة ذكاء اصطناعي لدعم التفتيش</p></div></div>
-<button class="cam" id="pick">📷 فحص صورة من الاستوديو</button>
+<button class="cam" id="pick">📷 فحص صورة (علبة أو حبة)</button>
 <input type="file" id="file" accept="image/*" hidden>
 <hr>
 <p class="desc">فحص دقيق للأسماء العلمية والتجارية والمواد والمنتجات وفق الأنظمة واللوائح وإجراءات SFDA مع معالجة الأخطاء الإملائية الشائعة.</p>
@@ -116,10 +116,11 @@ function show(r,isErr){
   if(isErr){c.appendChild(el('p','st','تنبيه'));c.appendChild(el('p','',r.reason||''));popup(c);return}
   sec(c,'الحالة','');c.appendChild(el('p','st',LBL[s]));
   if(r.name)c.appendChild(el('p','nm',r.name));
-  sec(c,'يستخدم لـ',r.uses);sec(c,'التفاصيل',r.reason);sec(c,'التصنيف في الجدول',r.sched);sec(c,'ملاحظة للمفتش',r.inspector);
+  if(r.pill&&r.look)sec(c,'وصف الحبة',r.look);sec(c,'يستخدم لـ',r.uses);sec(c,'التفاصيل',r.reason);sec(c,'التصنيف في الجدول',r.sched);sec(c,'ملاحظة للمفتش',r.inspector);
+  if(r.pill)c.appendChild(el('p','src','⚠ تقدير من شكل الحبة فقط: يلزم فحص مخبري للتأكيد'));
   c.appendChild(el('p','src',r.src==='table'?'✔ مطابق لجدول هيئة الغذاء والدواء':'تقدير الذكاء الاصطناعي: تأكد من المرجع الرسمي'));
   var b=el('button','copy','نسخ التقرير');
-  b.onclick=function(){var x=LBL[s]+(r.name?' | '+r.name:'')+(r.uses?'\nيستخدم لـ: '+r.uses:'')+(r.reason?'\nالتفاصيل: '+r.reason:'')+(r.sched?'\nالتصنيف: '+r.sched:'')+(r.inspector?'\nملاحظة: '+r.inspector:'');
+  b.onclick=function(){var x=LBL[s]+(r.name?' | '+r.name:'')+(r.uses?'\nيستخدم لـ: '+r.uses:'')+(r.reason?'\nالتفاصيل: '+r.reason:'')+(r.pill&&r.look?'\nوصف الحبة: '+r.look:'')+(r.sched?'\nالتصنيف: '+r.sched:'')+(r.inspector?'\nملاحظة: '+r.inspector:'');
     try{navigator.clipboard.writeText(x).then(function(){b.textContent='تم النسخ'},function(){b.textContent='تعذر النسخ'})}catch(e){b.textContent='تعذر النسخ'}};
   c.appendChild(b);popup(c);
 }
