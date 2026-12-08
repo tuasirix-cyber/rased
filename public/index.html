@@ -85,7 +85,9 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);o
 <div class="top"><div class="logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="r2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#r1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#r2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#r2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div>
 <div><h1>راصد</h1><p class="sub">منظومة ذكاء اصطناعي لدعم التفتيش</p></div></div>
 <button class="cam" id="pick">📷 فحص صورة (علبة أو حبة)</button>
+<button class="cam" id="pickB">🗂 فحص ضبطية (عدة أصناف بصورة واحدة)</button>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="fileB" accept="image/*" hidden>
 <hr>
 <p class="desc">فحص دقيق للأسماء العلمية والتجارية والمواد والمنتجات وفق الأنظمة واللوائح وإجراءات SFDA مع معالجة الأخطاء الإملائية الشائعة.</p>
 </header>
@@ -140,7 +142,7 @@ function aboutSheet(){var c=el('div','card unknown');
   sec(c,'الحبوب بدون عبوة','تقدير بصري فقط، ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي.');
   sec(c,'الخصوصية','الدخول برمز خاص بكل مفتش. لا يحفظ الموقع الصور ولا نصوص البحث، وتُرسل للتحليل فقط.');
   c.appendChild(el('p','src','فكرة وتنفيذ وبرمجة: تركي محمد عسيري'));popup(c)}
-function busy(b,msg){go.disabled=pick.disabled=b;res.textContent='';if(msg)res.appendChild(el('div','card unknown',msg))}
+function busy(b,msg){go.disabled=pick.disabled=document.getElementById('pickB').disabled=b;res.textContent='';if(msg)res.appendChild(el('div','card unknown',msg))}
 function handle(j){
   if(j.http===401){lock('انتهت صلاحية الرمز، أدخله من جديد');return}
   if(j.result){show(j.result);return}
@@ -159,7 +161,36 @@ async function fromImage(f){
   busy(true,'جاري قراءة الصورة...');
   var data;try{data=await b64(await shrink(f))}catch(e){busy(false);show({reason:'تعذرت قراءة الصورة. جرّب صورة أوضح.'},true);return}
   var j=await api({action:'image',image:data});busy(false);
-  if(j.result&&j.result.read)q.value=j.result.read;handle(j)}
+  q.value='';handle(j)}
+
+function batchSheet(items){
+  var c=el('div','card unknown'),n={banned:0,restricted:0,allowed:0,unknown:0};
+  items.forEach(function(r){var s=LBL[r.status]?r.status:'unknown';n[s]++});
+  c.appendChild(el('p','st','نتيجة فحص الضبطية'));
+  c.appendChild(el('p','nm',items.length+' أصناف: '+n.banned+' ممنوع · '+n.restricted+' مقيد · '+n.allowed+' مسموح'+(n.unknown?' · '+n.unknown+' غير محدد':'')));
+  var ico={banned:'🔴',restricted:'🟡',allowed:'🟢',unknown:'⚪'},txt='فحص ضبطية - راصد\n'+items.length+' أصناف: '+n.banned+' ممنوع، '+n.restricted+' مقيد، '+n.allowed+' مسموح\n';
+  items.forEach(function(r,i){var s=LBL[r.status]?r.status:'unknown';
+    c.appendChild(el('h3','',ico[s]+' '+(i+1)+'. '+(r.name||r.read||'صنف')+' — '+LBL[s]));
+    if(r.reason)c.appendChild(el('p','',r.reason));
+    if(r.inspector)c.appendChild(el('p','src','المفتش: '+r.inspector));
+    if(r.pill)c.appendChild(el('p','src','⚠ تقدير بصري: يلزم فحص مخبري'));
+    if(r.src==='table')c.appendChild(el('p','src','✔ مطابق لجدول هيئة الغذاء والدواء'));
+    txt+='\n'+ico[s]+' '+(i+1)+'. '+(r.name||r.read||'صنف')+' — '+LBL[s]+(r.reason?'\n'+r.reason:'');});
+  txt+='\n\nالنتيجة بالذكاء الاصطناعي، تحقق من المرجع الرسمي.';
+  var w=el('button','copy','مشاركة بالواتساب');w.onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
+  var b=el('button','copy','نسخ التقرير');
+  b.onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){b.textContent='تم النسخ'},function(){b.textContent='تعذر النسخ'})}catch(e){b.textContent='تعذر النسخ'}};
+  c.appendChild(w);c.appendChild(b);popup(c)}
+async function batchImage(f){
+  busy(true,'جاري فحص الضبطية... قد تأخذ ثواني');
+  var data;try{data=await b64(await shrink(f))}catch(e){busy(false);show({reason:'تعذرت قراءة الصورة. جرّب صورة أوضح.'},true);return}
+  var j=await api({action:'batch',image:data});busy(false);
+  if(j.http===401){lock('انتهت صلاحية الرمز، أدخله من جديد');return}
+  if(j.items&&j.items.length){batchSheet(j.items);return}
+  show({reason:j.items?'ما قدرت أميز أصناف واضحة. صوّر أقرب وبإضاءة أفضل.':'تعذر الفحص الآن. حاول مرة أخرى.'},true)}
+var pickB=document.getElementById('pickB'),fileB=document.getElementById('fileB');
+pickB.onclick=function(){fileB.click()};
+fileB.onchange=function(){if(fileB.files[0])batchImage(fileB.files[0]);fileB.value=''};
 go.onclick=function(){check(q.value)};
 q.onkeydown=function(e){if(e.key==='Enter')check(q.value)};
 pick.onclick=function(){file.click()};
