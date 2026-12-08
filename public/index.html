@@ -124,9 +124,9 @@ function show(r,isErr){
   if(isErr){c.appendChild(el('p','st','تنبيه'));c.appendChild(el('p','',r.reason||''));popup(c);return}
   sec(c,'الحالة','');c.appendChild(el('p','st',LBL[s]));
   if(r.name)c.appendChild(el('p','nm',r.name));
-  if(r.pill&&r.look)sec(c,'وصف الحبة',r.look);sec(c,'يستخدم لـ',r.uses);sec(c,'التفاصيل',r.reason);sec(c,'التصنيف في الجدول',r.sched);sec(c,'ملاحظة للمفتش',r.inspector);
+  if(r.pill&&r.look)sec(c,'وصف الحبة',r.look);sec(c,'يستخدم لـ',r.uses);sec(c,'التفاصيل',r.reason);sec(c,'التصنيف في الجدول',r.sched);sec(c,'ملاحظة',r.inspector);
   if(r.pill)c.appendChild(el('p','src','⚠ تقدير من شكل الحبة فقط: يلزم فحص مخبري للتأكيد'));
-  c.appendChild(el('p','src',r.src==='table'?'✔ مطابق لجدول هيئة الغذاء والدواء':'تقدير الذكاء الاصطناعي: تأكد من المرجع الرسمي'));
+  c.appendChild(el('p','src',r.src==='table'?'✔ مطابق لجدول هيئة الغذاء والدواء':(r.src==='list'?'ضمن قائمة تقييد مضافة: تأكد من الجدول الرسمي':'تقدير الذكاء الاصطناعي: تأكد من المرجع الرسمي')));
   var b=el('button','copy','نسخ التقرير');
   b.onclick=function(){var x=LBL[s]+(r.name?' | '+r.name:'')+(r.uses?'\nيستخدم لـ: '+r.uses:'')+(r.reason?'\nالتفاصيل: '+r.reason:'')+(r.pill&&r.look?'\nوصف الحبة: '+r.look:'')+(r.sched?'\nالتصنيف: '+r.sched:'')+(r.inspector?'\nملاحظة: '+r.inspector:'');
     try{navigator.clipboard.writeText(x).then(function(){b.textContent='تم النسخ'},function(){b.textContent='تعذر النسخ'})}catch(e){b.textContent='تعذر النسخ'}};
@@ -172,7 +172,7 @@ function batchSheet(items){
   items.forEach(function(r,i){var s=LBL[r.status]?r.status:'unknown';
     c.appendChild(el('h3','',ico[s]+' '+(i+1)+'. '+(r.name||r.read||'صنف')+' — '+LBL[s]));
     if(r.reason)c.appendChild(el('p','',r.reason));
-    if(r.inspector)c.appendChild(el('p','src','المفتش: '+r.inspector));
+    if(r.inspector)c.appendChild(el('p','src','ملاحظة: '+r.inspector));
     if(r.pill)c.appendChild(el('p','src','⚠ تقدير بصري: يلزم فحص مخبري'));
     if(r.src==='table')c.appendChild(el('p','src','✔ مطابق لجدول هيئة الغذاء والدواء'));
     txt+='\n'+ico[s]+' '+(i+1)+'. '+(r.name||r.read||'صنف')+' — '+LBL[s]+(r.reason?'\n'+r.reason:'');});
