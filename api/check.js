@@ -63,6 +63,8 @@ function out(code, obj) { return { statusCode: code, headers: { 'content-type': 
 const PILL = '\n\nإذا كانت الصورة لحبوب أو أقراص أو كبسولات بدون عبوة: (1) اقرأ أي نقش أو رمز أو شعار أو رقم على الحبة (imprint) وانظر اللون والشكل والخط الفاصل. (2) حدد أرجح نوع بناءً على النقش المعروف، وإن لم يوجد نقش واضح فلا تخمن. (3) ضع في look وصف الحبة بجملة قصيرة، وفي conf درجة ثقتك: high فقط إذا النقش واضح ومعروف، وإلا medium أو low. (4) الأقراص المنقوشة المعروفة بكبتاجون أو الأمفيتامين أو الإكستاسي أو أي حبة شارع بلا ترخيص تُصنَّف banned. إن طابقت دواء من الجدول الرسمي فهي restricted. إن كانت دواء عادياً معروفاً النقش فهي allowed. (5) إن كانت الثقة low أو لا يوجد نقش يمكن قراءته فأعد status=unknown. وإذا كان النقش بخط غير لاتيني أو غير مقروء فاكتب في look وصف الحبة بدقة (اللون والشكل ونوع الخط) وفي reason جملة مثل: كبسولة بنقش غير لاتيني تشبه الكبسولات الدوائية، لا يمكن تحديد المادة بصرياً. (6) في inspector اكتب دائماً أن الحبة بدون عبوة تقدير بصري فقط ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي، ثم أضف إجراءً قصيراً (احجزها وأرسلها للمختبر).';
 
 const BATCH = '\n\nهذه الصورة قد تحتوي عدة أصناف مضبوطة معاً (علب، زجاجات، حبوب، مواد، منتجات). افصل كل صنف ظاهر واضح بشكل مستقل (حتى 8 أصناف كحد أقصى، الأهم أولاً). لكل صنف اقرأ ما عليه أو صفه ثم صنّفه بنفس قواعد التصنيف أعلاه. تجاهل الأغراض العادية غير المتعلقة (طاولة، ورق، يد). تجاهل صيغة JSON الفردية أعلاه، وأعد JSON فقط بهذه الصيغة: {"items":[{"read":"ما قرأته أو وصف قصير","name":"اسم الصنف","status":"banned|restricted|allowed|unknown","reason":"جملة قصيرة جداً","inspector":"إجراء قصير","pill":true أو false,"conf":"high|medium|low"}]}. للحبوب بلا عبوة: لا تجزم إلا بنقش واضح وإلا status=unknown وconf=low. اجعل كل حقل جملة قصيرة جداً لتسرّع الرد.';
+
+const MULTI = '\n\nإذا ظهر في الصورة عدة أصناف مختلفة بوضوح (من 2 إلى 8 أصناف، مثل علب أو زجاجات أو حبوب مختلفة معاً) فأعد بدلاً من الصيغة الفردية JSON بهذه الصيغة فقط: {"items":[{"read":"ما قرأته أو وصف قصير","name":"اسم الصنف","status":"banned|restricted|allowed|unknown","reason":"جملة قصيرة جداً","inspector":"إجراء قصير","pill":true أو false,"conf":"high|medium|low"}]} مع الأهم أولاً، وتجاهل الأغراض غير المتعلقة. وإذا كان في الصورة صنف واحد فقط فأعد الصيغة الفردية المعتادة.';
 const core = async function (ev) {
   if (ev.httpMethod !== 'POST') return out(405, { error: 'method' });
   let b;
@@ -101,13 +103,19 @@ const core = async function (ev) {
     withRead = true;
     content = [
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } },
-      { type: 'text', text: rules([]).replace('"inspector":"ماذا يفعل المفتش"}', '"inspector":"ماذا يفعل المفتش","read":"ما قرأته حرفياً من الصورة (اسم العبوة أو الرمز المنقوش على الحبة أو وصف قصير جداً)","pill":"true إذا كانت الصورة حبوباً أو أقراصاً أو كبسولات بدون عبوة، وإلا false","look":"وصف الحبة: اللون والشكل والحجم والخط والنقش","conf":"high|medium|low"}') + PILL + '\n\nالمنتج في الصورة المرفقة: اقرأ ما عليه أو صفه ثم صنّفه.' }
+      { type: 'text', text: rules([]).replace('"inspector":"ماذا يفعل المفتش"}', '"inspector":"ماذا يفعل المفتش","read":"ما قرأته حرفياً من الصورة (اسم العبوة أو الرمز المنقوش على الحبة أو وصف قصير جداً)","pill":"true إذا كانت الصورة حبوباً أو أقراصاً أو كبسولات بدون عبوة، وإلا false","look":"وصف الحبة: اللون والشكل والحجم والخط والنقش","conf":"high|medium|low"}') + PILL + MULTI + '\n\nالمنتج في الصورة المرفقة: اقرأ ما عليه أو صفه ثم صنّفه.' }
     ];
   } else return out(400, { error: 'action' });
 
   console.log(JSON.stringify({ user: user, action: b.action, at: new Date().toISOString() }));
   try {
-    const r = parse(await ask(content)) || { status: 'unknown', reason: 'ما قدرت أقرأ الصورة بوضوح. صوّرها أقرب وبإضاءة أفضل وحاول مرة ثانية.' };
+    let r = parse(await ask(content, withRead ? 2500 : 1500)) || { status: 'unknown', reason: 'ما قدرت أقرأ الصورة بوضوح. صوّرها أقرب وبإضاءة أفضل وحاول مرة ثانية.' };
+    if (withRead && r && Array.isArray(r.items)) {
+      if (r.items.length > 1) {
+        return out(200, { items: r.items.slice(0, 8).map(function (it) { return fix(it, lookup(String((it && it.read) || '') + ' ' + String((it && it.name) || ''))); }) });
+      }
+      r = r.items[0] || { status: 'unknown', reason: 'ما قدرت أقرأ الصورة بوضوح. صوّرها أقرب وبإضاءة أفضل وحاول مرة ثانية.' };
+    }
     if (withRead) hits = lookup((r.read || '') + ' ' + (r.name || ''));
     return out(200, { result: fix(r, hits) });
   } catch (e) {
