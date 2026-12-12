@@ -84,6 +84,12 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);o
 #flash.allowed{background:radial-gradient(circle at 50% 45%,rgba(40,230,130,.45),rgba(40,230,130,.12) 70%);box-shadow:inset 0 0 0 10px rgba(60,235,140,.9),inset 0 0 120px 30px rgba(40,230,130,.7)}
 @keyframes fl{0%{opacity:0}6%{opacity:1}22%{opacity:.55}38%{opacity:1}65%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#flash.go{animation-duration:2s}}
+.sb{display:flex;align-items:center;gap:2px;border:1.5px solid var(--bd);border-radius:18px;background:var(--bg);padding:0 4px}
+.sb:focus-within{outline:2px solid var(--brn);outline-offset:1px}
+.sb input[type=text]{flex:1;min-width:0;border:0;background:transparent;padding:15px 6px;outline:0!important;border-radius:0}
+.sbtn{flex:none;width:48px;height:48px;border-radius:14px;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center}
+.sbtn.cam2{background:var(--btn);color:#fff}
+.hint{margin:8px 4px 0;font-size:13px;opacity:.7}
 </style>
 </head>
 <body><div id="flash" aria-hidden="true"></div>
@@ -91,14 +97,13 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);o
 <header class="hero">
 <div class="top"><div class="logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="r2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#r1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#r2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#r2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div>
 <div><h1>راصد</h1><p class="sub">منظومة ذكاء اصطناعي لدعم التفتيش</p></div></div>
-<button class="cam" id="pick">📷 فحص صورة (علبة، حبة، أو عدة أصناف)</button>
 <input type="file" id="file" accept="image/*" hidden>
 <hr>
 <p class="desc">فحص دقيق للأسماء العلمية والتجارية والمواد والمنتجات وفق الأنظمة واللوائح وإجراءات SFDA مع معالجة الأخطاء الإملائية الشائعة.</p>
 </header>
 <section class="panel">
-<input type="text" id="q" placeholder="اسم الدواء أو المادة أو المنتج" autocomplete="off">
-<button class="go" id="go">فحص الآن</button>
+<div class="sb"><button class="sbtn" id="go" aria-label="بحث"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input type="text" id="q" placeholder="بحث عن دواء أو مادة" autocomplete="off" enterkeyhint="search"><button class="sbtn cam2" id="pick" aria-label="فحص صورة (علبة، حبة، أو عدة أصناف)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div>
+<p class="hint">اكتب الاسم أو صوّر علبة، حبوباً، أو عدة أصناف</p>
 <div id="res" aria-live="polite"></div>
 <div class="def banned" data-s="banned"><p class="dt">ممنوع</p><p>مواد مخدرة أو مؤثرات عقلية محظورة، أو مواد غير مصرح بتداولها نظاماً.</p></div>
 <div class="def restricted" data-s="restricted"><p class="dt">مقيد</p><p>أصناف أو مستحضرات أو سلع خاضعة لضوابط الاستيراد والفسح والوصفات أو حدود الكميات.</p></div>
