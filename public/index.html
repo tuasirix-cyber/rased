@@ -113,22 +113,22 @@ input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);o
 </div>
 <footer class="cr">فكرة وتنفيذ وبرمجة: <b>تركي محمد عسيري</b></footer>
 <div id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div id="lg" class="lg" hidden><div class="lgbox"><div style="display:grid;place-items:center;margin-bottom:6px"><svg width="72" height="72" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="q1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="q2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#q1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#q2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#q2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div><h2>راصد</h2><p>أدخل رمز الدخول</p><input type="password" id="code" placeholder="رمز الدخول" autocomplete="off"><button class="go" id="lgo">دخول</button><p id="lerr" class="lerr"></p></div></div>
+<div id="lg" class="lg" hidden><div class="lgbox"><div style="display:grid;place-items:center;margin-bottom:6px"><svg width="72" height="72" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="q1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="q2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#q1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#q2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#q2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div><h2>راصد</h2><p>أدخل اسم المستخدم وكلمة المرور</p><input type="text" id="usr" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><input type="password" id="code" placeholder="كلمة المرور" autocomplete="current-password"><button class="go" id="lgo">دخول</button><p id="lerr" class="lerr"></p></div></div>
 
 <script>
 var q=document.getElementById('q'),go=document.getElementById('go'),res=document.getElementById('res'),
 pick=document.getElementById('pick'),file=document.getElementById('file'),ov=document.getElementById('ov'),sh=document.getElementById('sheet'),
-lg=document.getElementById('lg'),lgo=document.getElementById('lgo'),lerr=document.getElementById('lerr'),codeEl=document.getElementById('code');
+lg=document.getElementById('lg'),lgo=document.getElementById('lgo'),lerr=document.getElementById('lerr'),codeEl=document.getElementById('code'),usrEl=document.getElementById('usr');
 var LBL={banned:'ممنوع',restricted:'مقيد',allowed:'مسموح',unknown:'غير محدد'};
 var CODE='';try{CODE=localStorage.getItem('rased_code')||''}catch(e){}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function sec(c,h,t){if(!t)return;c.appendChild(el('h3','',h));c.appendChild(el('p','',t))}
 function popup(c){sh.textContent='';sh.appendChild(c);var x=el('button','x','إغلاق');x.onclick=function(){ov.hidden=true};sh.appendChild(x);ov.hidden=false;res.textContent=''}
 function api(body){body.code=CODE;return fetch('/.netlify/functions/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){j.http=r.status;return j})}).catch(function(){return{http:0}})}
-function lock(msg){try{localStorage.removeItem('rased_code')}catch(e){}CODE='';ov.hidden=true;lg.hidden=false;lerr.textContent=msg||'';codeEl.value=''}
-async function login(){var c=codeEl.value.trim();if(!c)return;CODE=c;lgo.disabled=true;var j=await api({action:'ping'});lgo.disabled=false;
+function lock(msg){try{localStorage.removeItem('rased_code')}catch(e){}CODE='';ov.hidden=true;lg.hidden=false;lerr.textContent=msg||'';codeEl.value='';usrEl.value=''}
+async function login(){var p=codeEl.value.trim(),u=usrEl.value.trim();if(!p)return;CODE=u?(u+':'+p):p;lgo.disabled=true;var j=await api({action:'ping'});lgo.disabled=false;
   if(j.ok){try{localStorage.setItem('rased_code',CODE)}catch(e){}lg.hidden=true;lerr.textContent=''}
-  else{CODE='';lerr.textContent=j.http===401?'الرمز غير صحيح':'تعذر الاتصال، حاول مرة أخرى'}}
+  else{CODE='';lerr.textContent=j.http===401?'اسم المستخدم أو كلمة المرور غير صحيحة':'تعذر الاتصال، حاول مرة أخرى'}}
 function flash(s){var f=document.getElementById('flash');if(!f||!{banned:1,restricted:1,allowed:1}[s])return;f.className='';void f.offsetWidth;f.className=s+' go';try{if(navigator.vibrate)navigator.vibrate(s==='banned'?[200,80,200]:120)}catch(e){}}
 function show(r,isErr){
   var s=isErr?'unknown':(LBL[r.status]?r.status:'unknown'),c=el('div','card '+(isErr?'err':s)),tl=el('div','tl');
@@ -151,11 +151,11 @@ function aboutSheet(){var c=el('div','card unknown');
   sec(c,'مصادره','جدول هيئة الغذاء والدواء وجدول المؤثرات العقلية والمخدرات النظامي، مع معرفة الذكاء الاصطناعي بباقي الأدوية والمواد.');
   sec(c,'كيف تقرأ النتيجة؟','علامة ✔ تعني مطابقة لجدول رسمي. وبدونها تقدير من الذكاء الاصطناعي ويلزم التأكد من المرجع الرسمي.');
   sec(c,'الحبوب بدون عبوة','تقدير بصري فقط، ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي.');
-  sec(c,'الخصوصية','الدخول برمز خاص بكل مفتش. لا يحفظ الموقع الصور ولا نصوص البحث، وتُرسل للتحليل فقط.');
+  sec(c,'الخصوصية','الدخول باسم مستخدم وكلمة مرور خاصة بكل مفتش. لا يحفظ الموقع الصور، وتُرسل للتحليل فقط. يُسجَّل اسم الصنف وحالته واسم المستخدم والوقت لأغراض التقرير الإداري.');
   c.appendChild(el('p','src','فكرة وتنفيذ وبرمجة: تركي محمد عسيري'));popup(c)}
 function busy(b,msg){go.disabled=pick.disabled=b;res.textContent='';if(msg)res.appendChild(el('div','card unknown',msg))}
 function handle(j){
-  if(j.http===401){lock('انتهت صلاحية الرمز، أدخله من جديد');return}
+  if(j.http===401){lock('انتهت صلاحية الدخول، أدخل بياناتك من جديد');return}
   if(j.result){show(j.result);return}
   show({reason:j.error==='ai'?'تعذر الفحص الآن. حاول مرة أخرى.':'تعذر الاتصال. حاول مرة أخرى.'},true)}
 async function check(text){
@@ -201,11 +201,11 @@ pick.onclick=function(){file.click()};
 file.onchange=function(){if(file.files[0])fromImage(file.files[0]);file.value=''};
 ov.onclick=function(e){if(e.target===ov)ov.hidden=true};
 document.onkeydown=function(e){if(e.key==='Escape')ov.hidden=true};
-lgo.onclick=login;codeEl.onkeydown=function(e){if(e.key==='Enter')login()};
+lgo.onclick=login;codeEl.onkeydown=usrEl.onkeydown=function(e){if(e.key==='Enter')login()};
 document.getElementById('out').onclick=function(){lock('')};
 document.getElementById('about').onclick=aboutSheet;
 lg.hidden=!!CODE;
-if(CODE)api({action:'ping'}).then(function(j){if(j.http===401)lock('انتهت صلاحية الرمز، أدخله من جديد')});
+if(CODE)api({action:'ping'}).then(function(j){if(j.http===401)lock('انتهت صلاحية الدخول، أدخل بياناتك من جديد')});
 </script>
 </body>
 </html>
