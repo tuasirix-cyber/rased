@@ -39,7 +39,7 @@ module.exports = async function (req, res) {
   html += '</table></div><h2>حسب الموظف</h2>'; txt += '\nحسب الموظف:\n';
   Object.keys(users).sort(function (a, b) { return users[b].c - users[a].c; }).forEach(function (name) {
     const u = users[name]; html += '<div class="c"><b>' + esc(name) + '</b> <span class="m">(' + u.c + ' فحص)</span><table>'; txt += '- ' + name + ' (' + u.c + ' فحص)\n';
-    top(u.items, 5).forEach(function (p) { html += '<tr><td>' + esc(p[1].n) + '</td><td class="' + cls(p[1].s) + '">' + LBL[p[1].s] + '</td><td>' + p[1].c + '</td></tr>'; txt += '   ' + p[1].n + ' (' + LBL[p[1].s] + ') - ' + p[1].c + '\n'; });
+    top(u.items, 1000).forEach(function (p) { html += '<tr><td>' + esc(p[1].n) + '</td><td class="' + cls(p[1].s) + '">' + LBL[p[1].s] + '</td><td>' + p[1].c + '</td></tr>'; txt += '   ' + p[1].n + ' (' + LBL[p[1].s] + ') - ' + p[1].c + '\n'; });
     html += '</table></div>';
   });
   txt += '\nملاحظة: الأسماء من تقدير النظام وقد تختلف صياغتها بين فحص وآخر.';
