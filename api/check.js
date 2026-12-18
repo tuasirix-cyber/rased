@@ -68,16 +68,31 @@ async function ask(content, mt) {
       const parts = blocks.map(function (b) {
         return b.type === 'image' ? { inline_data: { mime_type: b.source.media_type, data: b.source.data } } : { text: b.text };
       });
-      const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST', signal: ctl.signal,
-        headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { maxOutputTokens: (mt || 1500) + 1500, temperature: 0.1, thinkingConfig: { thinkingBudget: 0 } } })
-      });
-      if (!r.ok) throw new Error('api ' + r.status);
-      const j = await r.json();
-      const c = (j.candidates || [])[0];
-      return ((c && c.content && c.content.parts) || []).map(function (p) { return p.text || ''; }).join('');
+      const models = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'].filter(function (m, k, a) { return m && a.indexOf(m) === k; });
+      let last = 'none';
+      for (let k = 0; k < models.length; k++) {
+        const model = models[k];
+        const gc = { maxOutputTokens: (mt || 1500) + 3000, temperature: 0.1 };
+        if (model.indexOf('2.5') > -1) gc.thinkingConfig = { thinkingBudget: 0 };
+        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+          method: 'POST', signal: ctl.signal,
+          headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'content-type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: gc })
+        });
+        if (!r.ok) {
+          let tx = ''; try { tx = (await r.text()).slice(0, 300); } catch (e) {}
+          last = model + ' ' + r.status;
+          console.error('GEMINI_ERR', model, r.status, tx);
+          if (r.status === 401 || r.status === 403 && /API key|API_KEY/i.test(tx)) break;
+          continue;
+        }
+        const j = await r.json();
+        const c = (j.candidates || [])[0];
+        const t = ((c && c.content && c.content.parts) || []).map(function (p) { return p.text || ''; }).join('');
+        if (t) return t;
+        console.error('GEMINI_EMPTY', model, JSON.stringify(j).slice(0, 200));
+      }
+      throw new Error('gemini ' + last);
     }
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: ctl.signal,
