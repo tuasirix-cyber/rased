@@ -249,7 +249,7 @@ function lookup(text){var q=norm(text),out=[];if(q.length<3)return out;var p=' '
 function schedText(h){if(h.m)return h.m;if(h.n==='U')return 'مقيد: يلزم التحقق من الجدول الرسمي';return (h.n==='N'?'مخدر – الجدول الأول':h.n==='R'?'سلائف كيميائية – الجدول الثالث':'مؤثر عقلي – الجدول الثاني')+(h.s?' فئة ('+h.s+')':'')}
 function fix(r,hits){r=(r&&typeof r==='object')?r:{};
   if(['banned','restricted','allowed','unknown'].indexOf(r.status)<0)r.status='unknown';
-  if(r.status==='allowed'&&!(r.src==='table')&&/يلزم التحقق|يلزم التأكد|التحقق منه|تأكد من تسجيل|غير مسجل|غير ظاهر/.test(String(r.reason||'')+' '+String(r.inspector||'')))r.status='unknown';
+  if(r.status==='allowed'&&!(r.src==='table')&&(r.pill||/مجهول|غير معروف|غير محدد/.test(String(r.name||''))||/تأكد من تسجيل|غير مسجل|غير ظاهر|غير معروف المصدر|مجهول/.test(String(r.reason||'')+' '+String(r.inspector||''))))r.status='unknown';
   if(hits.length){
     if(r.status==='allowed'||r.status==='unknown')r.status='restricted';
     if(hits.some(function(h){return h.b}))r.status='banned';
