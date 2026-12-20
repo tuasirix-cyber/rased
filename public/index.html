@@ -2,26 +2,266 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>راصد - صيانة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>راصد</title>
 <meta name="theme-color" content="#0e1a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="راصد">
+<link rel="apple-touch-icon" href="/api/icon?s=180">
+<link rel="manifest" href="/api/icon?m=1">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%B1%D8%A7%D8%B5%D8%AF%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22r1%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232b4a7d%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e1a33%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22r2%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f6ead3%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b98355%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22url%28%23r1%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2229.2%22%20fill%3D%22none%22%20stroke%3D%22%23f6ead3%22%20stroke-opacity%3D%22.22%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219%22%20fill%3D%22none%22%20stroke%3D%22url%28%23r2%29%22%20stroke-width%3D%223.2%22%20stroke-dasharray%3D%2290%2030%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate%28-40%2032%2032%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%23f6ead3%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M32%2032%2047%2017%22%20stroke%3D%22url%28%23r2%29%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%224.5%22%20fill%3D%22%23f6ead3%22/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:#0e1526;color:#f3efe7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
-.c{max-width:420px;width:100%;text-align:center;background:#151f38;border:1px solid #243256;border-radius:28px;padding:44px 24px}
-.i{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:#1f3868;display:grid;place-items:center;font-size:34px}
-h1{margin:0 0 10px;font-size:30px}
-h2{margin:0 0 14px;font-size:20px;color:#d9b98e}
-p{margin:0;color:#a8b0c4;line-height:1.9;font-size:16px}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3efe7;--fg:#14213d;--mut:#6f6a60;--card:#fdfbf7;--bd:#e2d8c8;--btn:#14213d;--brn:#6b4528;--red:#c0332b;--amb:#d98a1f;--grn:#2f9e55;--gry:#8a8f98;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1526;--fg:#f3ead9;--mut:#b3aa9a;--card:#162038;--bd:#2c3a5a;--btn:#2d4a7c;--brn:#a8744a;--red:#ff7a70;--amb:#ffc04d;--grn:#5fd68a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1526;--fg:#f3ead9;--mut:#b3aa9a;--card:#162038;--bd:#2c3a5a;--btn:#2d4a7c;--brn:#a8744a;--red:#ff7a70;--amb:#ffc04d;--grn:#5fd68a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#12203f 0%,#223a63 55%,#6b4528 130%);color:#fff;border-radius:28px;padding:22px;box-shadow:0 14px 34px rgba(20,33,61,.28)}
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:64px;height:64px;display:grid;place-items:center;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.cr{text-align:center;color:var(--mut);font-size:13px;padding:22px 8px 30px;letter-spacing:.2px}.cr b{color:var(--fg)}
+.hero h1{margin:0;font-size:36px;line-height:1.1}
+.sub{margin:4px 0 0;font-size:15px;opacity:.88}
+button{font:inherit;border:0;cursor:pointer}
+button:disabled{opacity:.55}
+.cam{width:100%;margin-top:18px;padding:15px;border-radius:18px;background:#fdfbf7;color:#14213d;font-weight:700;font-size:16px}
+.hero hr{border:0;border-top:1px solid rgba(255,255,255,.22);margin:18px 0 14px}
+.desc{margin:0;font-size:14.5px;opacity:.92}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tags span{font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:16px;margin-top:16px}
+input[type=text],input[type=password]{width:100%;padding:15px 16px;font-size:18px;border:1.5px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--fg)}
+input[type=text]:focus,input[type=password]:focus{outline:2px solid var(--brn);outline-offset:1px}
+.go{width:100%;margin-top:12px;padding:16px;border-radius:18px;background:var(--btn);color:#fff;font-size:18px;font-weight:700}
+#res{margin-top:14px}
+.chips{display:flex;gap:8px;margin:18px 0 12px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;padding:10px 18px;border-radius:99px;background:var(--card);border:1.5px solid var(--bd);color:var(--fg);font-weight:600;display:flex;align-items:center;gap:8px}
+.chips button.on{background:var(--brn);border-color:var(--brn);color:#fff}
+.d{width:16px;height:16px;border-radius:50%;display:inline-block}
+.red{background:var(--red)}.amb{background:var(--amb)}.grn{background:var(--grn)}
+.card,.def{background:var(--card);border:1px solid var(--bd);border-bottom:6px solid var(--c,var(--gry));border-radius:22px;padding:18px;margin-bottom:12px}
+.def p,.card p{margin:0}
+.st,.dt{font-size:22px;font-weight:800;color:var(--c);display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.st::before,.dt::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c);flex:none}
+.nm{font-weight:600;margin:0 0 8px}
+.card h3{margin:12px 0 2px;font-size:13px;color:var(--mut)}
+.banned{--c:var(--red)}.restricted{--c:var(--amb)}.allowed{--c:var(--grn)}.unknown,.err{--c:var(--gry)}
+.copy{margin-top:14px;padding:10px 16px;border-radius:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);font-weight:600}
+.def p{color:var(--mut);font-size:15px}
+.note{color:var(--mut);font-size:12px;margin:14px 0 0;text-align:center}
+#ov{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+.sheet{width:100%;max-width:640px;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.9,.3,1)}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--bd);margin:0 auto 12px}
+.x{width:100%;margin-top:4px;padding:14px;border-radius:16px;background:var(--btn);color:#fff;font-weight:700;font-size:16px}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.tl{display:flex;gap:10px;margin-bottom:12px}
+.tl i{width:36px;height:36px;border-radius:50%;background:var(--gry);opacity:.2;display:block}
+.tl i.r{background:var(--red)}.tl i.a{background:var(--amb)}.tl i.g{background:var(--grn)}
+.tl i.on{opacity:1;box-shadow:0 0 0 4px rgba(128,128,128,.18),0 0 20px var(--c)}
+.card .st{font-size:28px}.card .st::before{display:none}
+.card p{white-space:pre-line}
+.src{margin-top:14px!important;font-size:12.5px;color:var(--mut);font-weight:600}
+
+.lg{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:20px}
+.lg[hidden]{display:none}
+.lgbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:26px;padding:24px;text-align:center;box-shadow:0 14px 34px rgba(20,33,61,.18)}
+.lgbox input{margin-bottom:12px;text-align:center}
+.lgbox h2{margin:0 0 4px;font-size:34px;color:var(--fg)}.lgbox p{margin:0 0 14px;color:var(--mut)}
+.lerr{color:var(--red)!important;min-height:1.4em;margin:10px 0 0!important;font-weight:600}
+.lnk{background:none;color:var(--mut);text-decoration:underline;padding:0 4px;font-size:12px}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0}
+#flash.go{animation:fl 4s ease-out}
+#flash.banned{background:radial-gradient(circle at 50% 45%,rgba(255,40,70,.55),rgba(255,40,70,.18) 70%);box-shadow:inset 0 0 0 10px rgba(255,60,80,.9),inset 0 0 120px 30px rgba(255,40,70,.8)}
+#flash.restricted{background:radial-gradient(circle at 50% 45%,rgba(255,190,40,.5),rgba(255,190,40,.15) 70%);box-shadow:inset 0 0 0 10px rgba(255,200,60,.9),inset 0 0 120px 30px rgba(255,190,40,.75)}
+#flash.allowed{background:radial-gradient(circle at 50% 45%,rgba(40,230,130,.45),rgba(40,230,130,.12) 70%);box-shadow:inset 0 0 0 10px rgba(60,235,140,.9),inset 0 0 120px 30px rgba(40,230,130,.7)}
+@keyframes fl{0%{opacity:0}6%{opacity:1}22%{opacity:.55}38%{opacity:1}65%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#flash.go{animation-duration:2s}}
+.sb{display:flex;align-items:center;gap:2px;border:1.5px solid var(--bd);border-radius:18px;background:var(--bg);padding:0 4px}
+.sb:focus-within{outline:2px solid var(--brn);outline-offset:1px}
+.sb input[type=text]{flex:1;min-width:0;border:0;background:transparent;padding:15px 6px;outline:0!important;border-radius:0}
+.sbtn{flex:none;width:48px;height:48px;border-radius:14px;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center}
+.sbtn.cam2{background:var(--btn);color:#fff}
+.hint{margin:8px 4px 0;font-size:13px;opacity:.7}
+#prt{display:none}
+@media print{
+ @page{size:A4;margin:10mm}
+ html,body{background:#fff!important}
+ body>*:not(#prt){display:none!important}
+ #prt{display:block!important;direction:rtl;color:#14213d;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #prt .hd{background:linear-gradient(135deg,#0e1a33,#2b4a7d);color:#f6ead3;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+ #prt .hd svg{width:58px;height:58px;flex:none}
+ #prt .hd h1{margin:0;font-size:24px;color:#fff}
+ #prt .hd p{margin:3px 0 0;font-size:12px;color:#d9c7a3}
+ #prt .mt{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 2px;font-size:12px;color:#55607a}
+ #prt .mt b{color:#14213d}
+ #prt .it{border:1px solid #d9dde8;border-radius:14px;overflow:hidden;margin-bottom:12px;break-inside:avoid;page-break-inside:avoid}
+ #prt .bn{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;color:#fff;font-weight:700}
+ #prt .bn.banned{background:#c62f3e}#prt .bn.restricted{background:#d99a1b}#prt .bn.allowed{background:#1f9d62}#prt .bn.unknown{background:#7b8498}
+ #prt .bn .s{font-size:24px}
+ #prt .tl{display:flex;gap:6px}
+ #prt .tl i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.32);display:block}
+ #prt .tl i.on{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+ #prt .bd{padding:6px 16px 12px}
+ #prt .nm{font-size:19px;font-weight:700;margin:8px 0 4px}
+ #prt .rw{display:flex;gap:12px;padding:7px 0;border-top:1px solid #eceff5;font-size:13.5px;line-height:1.8}
+ #prt .rw b{flex:0 0 110px;color:#55607a;font-weight:600}
+ #prt .rw span{flex:1;white-space:pre-line}
+ #prt .wn{margin-top:8px;padding:8px 12px;background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;font-size:12.5px}
+ #prt .ds{margin-top:14px;padding:10px 14px;border:1px dashed #b8bfd1;border-radius:12px;font-size:12px;color:#55607a;line-height:1.9}
+ #prt .ft{margin-top:14px;padding-top:10px;border-top:2px solid #0e1a33;display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+ #prt .ft b{color:#0e1a33}
+ #prt .ft em{color:#8a5a2b;font-style:normal;font-weight:600}
+}
 </style>
 </head>
-<body>
-<div class="c">
-<div class="i">🛠️</div>
-<h1>راصد</h1>
-<h2>الموقع تحت الصيانة</h2>
-<p>نعمل حاليًا على تحسين الخدمة.<br>سيعود الموقع قريبًا بإذن الله.</p>
+<body><div id="flash" aria-hidden="true"></div>
+<div class="wrap">
+<header class="hero">
+<div class="top"><div class="logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="r2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#r1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#r2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#r2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div>
+<div><h1>راصد</h1><p class="sub">منظومة ذكاء اصطناعي لدعم التفتيش</p></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<hr>
+<p class="desc">فحص دقيق للأسماء العلمية والتجارية والمواد والمنتجات وفق الأنظمة واللوائح وإجراءات SFDA مع معالجة الأخطاء الإملائية الشائعة.</p>
+</header>
+<section class="panel">
+<div class="sb"><button class="sbtn" id="go" aria-label="بحث"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input type="text" id="q" placeholder="بحث عن دواء أو مادة" autocomplete="off" enterkeyhint="search"><button class="sbtn cam2" id="pick" aria-label="فحص صورة (علبة، حبة، أو عدة أصناف)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button></div>
+<p class="hint">اكتب الاسم أو صوّر علبة، حبوباً، أو عدة أصناف</p>
+<div id="res" aria-live="polite"></div>
+<div class="def banned" data-s="banned"><p class="dt">ممنوع</p><p>مواد مخدرة أو مؤثرات عقلية محظورة، أو مواد غير مصرح بتداولها نظاماً.</p></div>
+<div class="def restricted" data-s="restricted"><p class="dt">مقيد</p><p>أصناف أو مستحضرات أو سلع خاضعة لضوابط الاستيراد والفسح والوصفات أو حدود الكميات.</p></div>
+<div class="def allowed" data-s="allowed"><p class="dt">مسموح</p><p>مواد ومنتجات مسموح بتداولها نظامياً، مثل أدوية البرد والمفاصل والسكر والمكملات.</p></div>
+</section>
+<p class="note">النتيجة بالذكاء الاصطناعي. تحقق من مرجع هيئة الغذاء والدواء قبل أي إجراء. <button id="about" class="lnk">عن راصد</button> · <button id="out" class="lnk">خروج</button></p>
 </div>
+<footer class="cr">فكرة وتنفيذ وبرمجة: <b>تركي محمد عسيري</b></footer>
+<div id="prt"></div>
+<div id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="lg" class="lg" hidden><div class="lgbox"><div style="display:grid;place-items:center;margin-bottom:6px"><svg width="72" height="72" viewBox="0 0 64 64" role="img" aria-label="شعار راصد"><defs><linearGradient id="q1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b4a7d"/><stop offset="1" stop-color="#0e1a33"/></linearGradient><linearGradient id="q2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#b98355"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#q1)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#f6ead3" stroke-opacity=".22" stroke-width="1.4"/><circle cx="32" cy="32" r="19" fill="none" stroke="url(#q2)" stroke-width="3.2" stroke-dasharray="90 30" stroke-linecap="round" transform="rotate(-40 32 32)"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f6ead3" stroke-opacity=".3" stroke-width="2"/><path d="M32 32 47 17" stroke="url(#q2)" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="32" r="4.5" fill="#f6ead3"/></svg></div><h2>راصد</h2><p>أدخل اسم المستخدم وكلمة المرور</p><input type="text" id="usr" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"><input type="password" id="code" placeholder="كلمة المرور" autocomplete="current-password"><button class="go" id="lgo">دخول</button><p id="lerr" class="lerr"></p></div></div>
+
+<script>
+var q=document.getElementById('q'),go=document.getElementById('go'),res=document.getElementById('res'),
+pick=document.getElementById('pick'),file=document.getElementById('file'),ov=document.getElementById('ov'),sh=document.getElementById('sheet'),
+lg=document.getElementById('lg'),lgo=document.getElementById('lgo'),lerr=document.getElementById('lerr'),codeEl=document.getElementById('code'),usrEl=document.getElementById('usr');
+var LBL={banned:'ممنوع',restricted:'مقيد',allowed:'مسموح',unknown:'غير محدد'};
+var CODE='';try{CODE=localStorage.getItem('rased_code')||''}catch(e){}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function sec(c,h,t){if(!t)return;c.appendChild(el('h3','',h));c.appendChild(el('p','',t))}
+function popup(c){sh.textContent='';sh.appendChild(c);var x=el('button','x','إغلاق');x.onclick=function(){ov.hidden=true};sh.appendChild(x);ov.hidden=false;res.textContent=''}
+function api(body){body.code=CODE;return fetch('/.netlify/functions/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){j.http=r.status;return j})}).catch(function(){return{http:0}})}
+function lock(msg){try{localStorage.removeItem('rased_code')}catch(e){}CODE='';ov.hidden=true;lg.hidden=false;lerr.textContent=msg||'';codeEl.value='';usrEl.value=''}
+async function login(){var p=codeEl.value.trim(),u=usrEl.value.trim();if(!p)return;CODE=u?(u+':'+p):p;lgo.disabled=true;var j=await api({action:'ping'});lgo.disabled=false;
+  if(j.ok){try{localStorage.setItem('rased_code',CODE)}catch(e){}lg.hidden=true;lerr.textContent=''}
+  else{CODE='';lerr.textContent=j.http===401?'اسم المستخدم أو كلمة المرور غير صحيحة':'تعذر الاتصال، حاول مرة أخرى'}}
+function flash(s){var f=document.getElementById('flash');if(!f||!{banned:1,restricted:1,allowed:1}[s])return;f.className='';void f.offsetWidth;f.className=s+' go';try{if(navigator.vibrate)navigator.vibrate(s==='banned'?[200,80,200]:120)}catch(e){}}
+function show(r,isErr){
+  var s=isErr?'unknown':(LBL[r.status]?r.status:'unknown'),c=el('div','card '+(isErr?'err':s)),tl=el('div','tl');
+  [['r','banned'],['a','restricted'],['g','allowed']].forEach(function(x){tl.appendChild(el('i',x[0]+(s===x[1]?' on':'')))});
+  c.appendChild(tl);
+  if(isErr){c.appendChild(el('p','st','تنبيه'));c.appendChild(el('p','',r.reason||''));popup(c);return}
+  sec(c,'الحالة','');c.appendChild(el('p','st',LBL[s]));flash(s);
+  if(r.name)c.appendChild(el('p','nm',r.name));
+  if(r.pill&&r.look)sec(c,'وصف الحبة',r.look);if(r.lang)sec(c,'لغة العبوة',r.lang);sec(c,'الترجمة',r.tr);sec(c,'يستخدم لـ',r.uses);sec(c,'التفاصيل',r.reason);sec(c,'التصنيف في الجدول',r.sched);sec(c,'ملاحظة',r.inspector);
+  if(r.pill)c.appendChild(el('p','src','⚠ تقدير من شكل الحبة فقط: يلزم فحص مخبري للتأكيد'));
+  c.appendChild(el('p','src',r.src==='table'?'✔ مطابق لجدول هيئة الغذاء والدواء':(r.src==='list'?'ضمن قائمة تقييد مضافة: تأكد من الجدول الرسمي':'تقدير الذكاء الاصطناعي: تأكد من المرجع الرسمي')));
+  var b=el('button','copy','نسخ التقرير');
+  b.onclick=function(){var x=LBL[s]+(r.name?' | '+r.name:'')+(r.uses?'\nيستخدم لـ: '+r.uses:'')+(r.reason?'\nالتفاصيل: '+r.reason:'')+(r.pill&&r.look?'\nوصف الحبة: '+r.look:'')+(r.sched?'\nالتصنيف: '+r.sched:'')+(r.inspector?'\nملاحظة: '+r.inspector:'');
+    try{navigator.clipboard.writeText(x).then(function(){b.textContent='تم النسخ'},function(){b.textContent='تعذر النسخ'})}catch(e){b.textContent='تعذر النسخ'}};
+  var pb=el('button','copy','طباعة / حفظ PDF');pb.onclick=function(){printReport([r])};
+  c.appendChild(b);c.appendChild(pb);popup(c);
+}
+function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+function printReport(items){
+  var d=new Date(),p2=function(n){return(n<10?'0':'')+n},
+  no='RS-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds()),
+  when='';try{when=d.toLocaleString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){when=d.toLocaleString()}
+  var u=CODE.indexOf(':')>0?CODE.split(':')[0]:'',logo=document.querySelector('.logo svg'),
+  h='<div class="hd">'+(logo?logo.outerHTML:'')+'<div><h1>تقرير فحص — راصد</h1><p>أداة مساعدة للتعرف على الأدوية والمواد والمنتجات</p></div></div>'+
+  '<div class="mt"><span>رقم التقرير: <b>'+no+'</b></span><span>التاريخ والوقت: <b>'+E(when)+'</b></span>'+(u?'<span>المستخدم: <b>'+E(u)+'</b></span>':'')+'<span>عدد الأصناف: <b>'+items.length+'</b></span></div>';
+  items.forEach(function(r,i){
+    var s=LBL[r.status]?r.status:'unknown',rows='';
+    function rw(k,v){if(v)rows+='<div class="rw"><b>'+k+'</b><span>'+E(v)+'</span></div>'}
+    rw('يستخدم لـ',r.uses);rw('التفاصيل',r.reason);rw('التصنيف في الجدول',r.sched);
+    if(r.pill&&r.look)rw('وصف الحبة',r.look);rw('لغة العبوة',r.lang);rw('الترجمة',r.tr);rw('ملاحظة',r.inspector);
+    rw('المصدر',r.src==='table'?'مطابق لجدول الهيئة العامة للغذاء والدواء':(r.src==='list'?'ضمن قائمة تقييد مضافة':'تقدير بالذكاء الاصطناعي'));
+    h+='<div class="it"><div class="bn '+s+'"><span class="s">'+LBL[s]+'</span><span class="tl"><i class="'+(s==='banned'?'on':'')+'"></i><i class="'+(s==='restricted'?'on':'')+'"></i><i class="'+(s==='allowed'?'on':'')+'"></i></span></div>'+
+    '<div class="bd"><div class="nm">'+(items.length>1?(i+1)+'. ':'')+E(r.name||r.read||'صنف')+'</div>'+rows+
+    (r.pill?'<div class="wn">تقدير من شكل الحبة فقط، ويلزم فحص مخبري للتأكيد.</div>':'')+'</div></div>';
+  });
+  h+='<div class="ds">هذا التقرير معلومة مساعدة صادرة عن أداة «راصد» وليس قرارًا رسميًا. المرجع الرسمي هو جداول الهيئة العامة للغذاء والدواء المرافقة لنظام مكافحة المخدرات والمؤثرات العقلية، والقرار النهائي بيد المفتش المختص. النظام نموذج أولي تجريبي، وأي تشغيل رسمي يتطلب موافقة الجهة المختصة.</div>'+
+  '<div class="ft"><span>راصد · <em>معلومة أسرع، تحقق أدق، وتفتيش أكثر كفاءة</em></span><span>فكرة وتنفيذ: <b>تركي محمد عسيري</b></span></div>';
+  document.getElementById('prt').innerHTML=h;
+  setTimeout(function(){window.print()},150);
+}
+function aboutSheet(){var c=el('div','card unknown');
+  c.appendChild(el('p','st','عن راصد'));
+  sec(c,'ما هو؟','أداة ذكاء اصطناعي تساعد المفتش على التعرف السريع على الدواء أو المادة أو المنتج ومعرفة حالته: ممنوع أو مقيد أو مسموح.');
+  sec(c,'مصادره','جدول هيئة الغذاء والدواء وجدول المؤثرات العقلية والمخدرات النظامي، مع معرفة الذكاء الاصطناعي بباقي الأدوية والمواد.');
+  sec(c,'كيف تقرأ النتيجة؟','علامة ✔ تعني مطابقة لجدول رسمي. وبدونها تقدير من الذكاء الاصطناعي ويلزم التأكد من المرجع الرسمي.');
+  sec(c,'الحبوب بدون عبوة','تقدير بصري فقط، ويلزم فحص مخبري للتأكيد قبل أي إجراء نظامي.');
+  sec(c,'الخصوصية','الدخول باسم مستخدم وكلمة مرور خاصة بكل مفتش. لا يحفظ الموقع الصور، وتُرسل للتحليل فقط. يُسجَّل اسم الصنف وحالته واسم المستخدم والوقت لأغراض التقرير الإداري.');
+  c.appendChild(el('p','src','فكرة وتنفيذ وبرمجة: تركي محمد عسيري'));popup(c)}
+function busy(b,msg){go.disabled=pick.disabled=b;res.textContent='';if(msg)res.appendChild(el('div','card unknown',msg))}
+function handle(j){
+  if(j.http===401){lock('انتهت صلاحية الدخول، أدخل بياناتك من جديد');return}
+  if(j.result){show(j.result);return}
+  show({reason:j.error==='ai'?'تعذر الفحص الآن. حاول مرة أخرى.':'تعذر الاتصال. حاول مرة أخرى.'},true)}
+async function check(text){
+  text=(text||'').trim();if(!text)return;
+  busy(true,'جاري الفحص...');var j=await api({action:'check',text:text});busy(false);handle(j)}
+function shrink(f){return new Promise(function(ok,no){
+  var u=URL.createObjectURL(f),i=new Image();
+  i.onload=function(){var m=1280,k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');
+    c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},'image/jpeg',.85)};
+  i.onerror=no;i.src=u})}
+function b64(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=no;r.readAsDataURL(blob)})}
+async function fromImage(f){
+  busy(true,'جاري قراءة الصورة...');
+  var data;try{data=await b64(await shrink(f))}catch(e){busy(false);show({reason:'تعذرت قراءة الصورة. جرّب صورة أوضح.'},true);return}
+  var j=await api({action:'image',image:data});busy(false);
+  q.value='';
+  if(j.items&&j.items.length){batchSheet(j.items);return}
+  handle(j)}
+
+function batchSheet(items){
+  var c=el('div','card unknown'),n={banned:0,restricted:0,allowed:0,unknown:0};
+  items.forEach(function(r){var s=LBL[r.status]?r.status:'unknown';n[s]++});
+  c.appendChild(el('p','st','نتيجة فحص الضبطية'));flash(n.banned?'banned':n.restricted?'restricted':n.allowed?'allowed':'');
+  c.appendChild(el('p','nm',items.length+' أصناف: '+n.banned+' ممنوع · '+n.restricted+' مقيد · '+n.allowed+' مسموح'+(n.unknown?' · '+n.unknown+' غير محدد':'')));
+  var ico={banned:'🔴',restricted:'🟡',allowed:'🟢',unknown:'⚪'},txt='فحص ضبطية - راصد\n'+items.length+' أصناف: '+n.banned+' ممنوع، '+n.restricted+' مقيد، '+n.allowed+' مسموح\n';
+  items.forEach(function(r,i){var s=LBL[r.status]?r.status:'unknown';
+    c.appendChild(el('h3','',ico[s]+' '+(i+1)+'. '+(r.name||r.read||'صنف')+' — '+LBL[s]));
+    if(r.reason)c.appendChild(el('p','',r.reason));
+    if(r.tr)c.appendChild(el('p','src','الترجمة'+(r.lang?' ('+r.lang+')':'')+': '+r.tr));
+    if(r.inspector)c.appendChild(el('p','src','ملاحظة: '+r.inspector));
+    if(r.pill)c.appendChild(el('p','src','⚠ تقدير بصري: يلزم فحص مخبري'));
+    if(r.src==='table')c.appendChild(el('p','src','✔ مطابق لجدول هيئة الغذاء والدواء'));
+    txt+='\n'+ico[s]+' '+(i+1)+'. '+(r.name||r.read||'صنف')+' — '+LBL[s]+(r.reason?'\n'+r.reason:'');});
+  txt+='\n\nالنتيجة بالذكاء الاصطناعي، تحقق من المرجع الرسمي.';
+  var w=el('button','copy','مشاركة بالواتساب');w.onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
+  var b=el('button','copy','نسخ التقرير');
+  b.onclick=function(){try{navigator.clipboard.writeText(txt).then(function(){b.textContent='تم النسخ'},function(){b.textContent='تعذر النسخ'})}catch(e){b.textContent='تعذر النسخ'}};
+  var pb=el('button','copy','طباعة / حفظ PDF');pb.onclick=function(){printReport(items)};
+  c.appendChild(b);c.appendChild(pb);popup(c)}
+go.onclick=function(){check(q.value)};
+q.onkeydown=function(e){if(e.key==='Enter')check(q.value)};
+pick.onclick=function(){file.click()};
+file.onchange=function(){if(file.files[0])fromImage(file.files[0]);file.value=''};
+ov.onclick=function(e){if(e.target===ov)ov.hidden=true};
+document.onkeydown=function(e){if(e.key==='Escape')ov.hidden=true};
+lgo.onclick=login;codeEl.onkeydown=usrEl.onkeydown=function(e){if(e.key==='Enter')login()};
+document.getElementById('out').onclick=function(){lock('')};
+document.getElementById('about').onclick=aboutSheet;
+lg.hidden=!!CODE;
+if(CODE)api({action:'ping'}).then(function(j){if(j.http===401)lock('انتهت صلاحية الدخول، أدخل بياناتك من جديد')});
+</script>
 </body>
 </html>
