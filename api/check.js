@@ -397,7 +397,20 @@ const core = async function (ev) {
       r = r.items[0] || { status: 'unknown', reason: 'ما قدرت أقرأ الصورة بوضوح. صوّرها أقرب وبإضاءة أفضل وحاول مرة ثانية.' };
     }
     if (withRead) hits = lookup((r.read || '') + ' ' + (r.name || ''));
-    const fin = fix(r, hits);
+    let fin = fix(r, hits);
+    if (fin.status === 'unknown' && !hits.length && !fin.pill) {
+      try {
+        const EXTRA2 = '\n\nمراجعة ثانية: النتيجة السابقة كانت غير محدد. حدد المنتج بدقة أكبر من الاسم والمادة الفعالة والشركة وأي نص ظاهر، وأعطه حكماً واضحاً (banned أو restricted أو allowed) إن كان معروفاً. لا تُبقِ unknown إلا إذا كان الإدخال غير مقروء كلياً أو لا يمكن تحديد المنتج أبداً.';
+        const c2 = (typeof content === 'string') ? (content + EXTRA2) : content.map(function (x) { return (x && x.type === 'text') ? { type: 'text', text: x.text + EXTRA2 } : x; });
+        let r2 = parse(await ask(c2, withRead ? 2500 : 1500));
+        if (r2 && Array.isArray(r2.items)) r2 = r2.items[0];
+        if (r2 && typeof r2 === 'object') {
+          const h2 = withRead ? lookup((r2.read || '') + ' ' + (r2.name || '')) : hits;
+          const f2 = fix(r2, h2);
+          if (f2.status !== 'unknown') fin = f2;
+        }
+      } catch (e2) { }
+    }
     await logEv(user, [{ name: fin.name || fin.read || (b.action === 'check' ? String(b.text || '') : ''), status: fin.status }]);
     return out(200, { result: fin });
   } catch (e) {
